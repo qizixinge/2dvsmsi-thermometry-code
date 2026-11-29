@@ -1,5 +1,5 @@
 {
-  "passed": 176,
+  "passed": 206,
   "checks": [
     {
       "check": "nine time points in probe temperatures and ROI series (ROI coordinates constant)",
@@ -744,6 +744,156 @@
       "kind": "consistency"
     },
     {
+      "check": "NBR.slope NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.slope",
+      "max_absolute_difference": 5.440092820663267e-15,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rmse NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rmse",
+      "max_absolute_difference": 3.5483253668644466e-08,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.valid NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.valid",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[0] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[0]",
+      "max_absolute_difference": 3.943512183468556e-13,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[1] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[1]",
+      "max_absolute_difference": 6.785683126508957e-13,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[2] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[2]",
+      "max_absolute_difference": 2.7711166694643907e-13,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[3] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.cv[3]",
+      "max_absolute_difference": 6.004086117172847e-13,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[0] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[0]",
+      "max_absolute_difference": 2.3203661214665772e-14,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[1] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[1]",
+      "max_absolute_difference": 2.808864252301646e-14,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[2] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[2]",
+      "max_absolute_difference": 3.6415315207705135e-14,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[3] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.rms[3]",
+      "max_absolute_difference": 2.919886554764162e-14,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[0] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[0]",
+      "max_absolute_difference": 9.325873406851315e-15,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[1] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[1]",
+      "max_absolute_difference": 8.992806499463768e-15,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[2] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[2]",
+      "max_absolute_difference": 1.021405182655144e-14,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[3] NaN mask",
+      "max_absolute_difference": 0.0,
+      "kind": "independent"
+    },
+    {
+      "check": "NBR.crms[3]",
+      "max_absolute_difference": 1.199040866595169e-14,
+      "kind": "independent"
+    },
+    {
       "check": "GRE: LOOCV errors without time point 2",
       "max_absolute_difference": 2.1316282072803006e-14,
       "kind": "independent"
@@ -874,12 +1024,12 @@
       "kind": "independent"
     },
     {
-      "check": "505 LaTeX macros equal recomputed / stored values",
+      "check": "549 LaTeX macros equal recomputed / stored values",
       "passed": true,
       "kind": "consistency"
     }
   ],
   "scope": "Independent least-squares LOOCV, per-ROI slopes and R2, stored cluster resamples (common-slope CI and paired PFA-Full difference), B0 from the DICOM header and BA identities.",
-  "independently_recomputed": 162,
+  "independently_recomputed": 192,
   "consistency": 14
 }
