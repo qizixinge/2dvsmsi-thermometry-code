@@ -377,7 +377,8 @@ if gr.exists():
     edge_=np.concatenate([mg[:w_].ravel(),mg[-w_:].ravel(),mg[:,:w_].ravel(),mg[:,-w_:].ravel()])
     ya_=loadmat(data/'YX.mat',simplify_cells=True)['yangaib'].astype(bool)
     put('GreResNumVox','%d',int(np.sum((mg>=3*edge_.max())&~ya_)))
-    put('GreResSdTpOneExTwo','%.1f',sd2[0]); put('GreResSdExTwoMin','%.1f',sd2[oth].min()); put('GreResSdExTwoMax','%.1f',sd2[oth].max())
+    oth12=[2,3,4,5,6,7,8]   # ExTwo range over time points 3-9: time point 1 is compared with this range (TpOneExTwo), so it is not part of it
+    put('GreResSdTpOneExTwo','%.1f',sd2[0]); put('GreResSdExTwoMin','%.1f',sd2[oth12].min()); put('GreResSdExTwoMax','%.1f',sd2[oth12].max())
 gs=out/'gre_calibration_sensitivity.mat'
 if gs.exists():
     q=loadmat(gs,simplify_cells=True); al=np.asarray(q['alpha'])[1]*1e8; rs=np.asarray(q['rmse'])[1]

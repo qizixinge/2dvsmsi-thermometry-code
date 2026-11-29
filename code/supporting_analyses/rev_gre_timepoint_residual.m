@@ -55,6 +55,7 @@ copyfile(fullfile(outdir,'gre_timepoint_residual.mat'), fullfile(project.results
 % macros: GreResSdTp<Word> (1 decimal), range of the time points other than 2
 words = {'One','Two','Three','Four','Five','Six','Seven','Eight','Nine'};
 oth = setdiff(1:num,2);
+oth12 = setdiff(1:num,[1 2]);   % ExTwo range: time point 1 is excluded too, because the supplement compares TpOneExTwo with this range
 fid = fopen(fullfile(project.results,'numbers_gre_residual.tex'),'w');
 for tries = 1:5, if fid > 0, break; end, pause(1); fid = fopen(fullfile(project.results,'numbers_gre_residual.tex'),'w'); end
 assert(fid > 0,'rev:Fopen','Cannot open numbers_gre_residual.tex. Fix: close the file or wait for the sync client.');
@@ -65,7 +66,7 @@ end
 fprintf(fid,'\\newcommand{\\nGreResSdOthersMin}{%.1f}\n', min(resid_sd(oth)));
 fprintf(fid,'\\newcommand{\\nGreResSdOthersMax}{%.1f}\n', max(resid_sd(oth)));
 fprintf(fid,'\\newcommand{\\nGreResSdTpOneExTwo}{%.1f}\n', resid_sd_ex2(1));
-fprintf(fid,'\\newcommand{\\nGreResSdExTwoMin}{%.1f}\n', min(resid_sd_ex2(oth)));
-fprintf(fid,'\\newcommand{\\nGreResSdExTwoMax}{%.1f}\n', max(resid_sd_ex2(oth)));
+fprintf(fid,'\\newcommand{\\nGreResSdExTwoMin}{%.1f}\n', min(resid_sd_ex2(oth12)));
+fprintf(fid,'\\newcommand{\\nGreResSdExTwoMax}{%.1f}\n', max(resid_sd_ex2(oth12)));
 fprintf(fid,'\\newcommand{\\nGreResNumVox}{%d}\n', nnz(mask));
 fclose(fid);
