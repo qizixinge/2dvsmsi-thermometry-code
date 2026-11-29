@@ -17,6 +17,7 @@ The raw Siemens k-space files (`meas_MID*.dat`, about 1.5 GB) are **not** in thi
 | Statistics, calibration, LOOCV, bootstrap, Bland-Altman, temperature maps, Figs. 4-5 and S1-S4 (`statistics_analysis_final.m`) | no |
 | Image panels of Fig. 3 and Fig. S5 (`paper_figure.m`) | no |
 | GRE supporting analyses (`rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m`) | no |
+| ROI position sensitivity (`rev_roi_position_sensitivity.m`) | no |
 | Probe temperatures from the fluoroptic log (`build_probe_temperatures.m`) | no |
 | Python verification (`tests/verify_statistics.py`) and MATLAB POCS tests | no |
 | GRE phase import (`reconstruct_all.m`, Part B) | no (uses the de-identified DICOM files in `data/`) |
@@ -39,6 +40,7 @@ addpath code
 run code/statistics_analysis_final.m                            % figures, statistics_results_final.txt/.mat, numbers.tex
 run code/supporting_analyses/rev_gre_timepoint_residual.m       % numbers_gre_residual.tex
 run code/supporting_analyses/rev_gre_calibration_sensitivity.m  % numbers_gre_sensitivity.tex
+run code/supporting_analyses/rev_roi_position_sensitivity.m     % numbers_roi_position.tex (needs statistics_results_final.mat)
 run code/paper_figure.m                                         % Fig. 3 and Fig. S5 panels
 ```
 
@@ -48,7 +50,7 @@ then in a shell:
 py -3.12 -I tests/verify_statistics.py     # independent check of the MATLAB results
 ```
 
-It prints "PASS: 192 independently recomputed checks + 14 consistency checks" (current counts): the first group recomputes values from the inputs (probe temperatures of all 27 acquisition windows from the 1 Hz log, per-ROI and common-coefficient LOOCV, slopes, R², bootstrap intervals, in-sample SDs, B0 and echo times from the DICOM header, triple-collocation (Grubbs-type) error variances and Deming slopes, the same-time-point comparison, the remote-PRF calibration, the ROI II position sensitivity, the repeated-PFA precision and the ROI neighbourhood of every ROI, recomputed by `tests/nbr_check.py` from the specification `tests/NBR_SPEC.md`); the second compares a value stored in one file with its copy in another (for example the LaTeX macros against the .mat file).
+It prints "PASS: 194 independently recomputed checks + 14 consistency checks" (current counts): the first group recomputes values from the inputs (probe temperatures of all 27 acquisition windows from the 1 Hz log, per-ROI and common-coefficient LOOCV, slopes, R², bootstrap intervals, in-sample SDs, B0 and echo times from the DICOM header, triple-collocation (Grubbs-type) error variances and Deming slopes, the same-time-point comparison, the remote-PRF calibration, the ROI II position sensitivity, the near-rod ROI position sensitivity around both rod ends (two rule sets), the repeated-PFA precision and the ROI neighbourhood of every ROI, recomputed by `tests/nbr_check.py` from the specification `tests/NBR_SPEC.md`); the second compares a value stored in one file with its copy in another (for example the LaTeX macros against the .mat file).
 
 Four scripts overwrite derived files in `data/` in place (`code/build_probe_temperatures.m`, `code/supporting_analyses/rev_write_dependence_summary.m`, `code/supporting_analyses/rev_2b_precision.m`, `code/reconstruct_all.m`); see REPRODUCIBILITY.md, section "Scripts that overwrite derived files", and keep a copy of `data/` before rerunning them.
 
@@ -60,7 +62,7 @@ The code never overwrites `results/`. Regenerated files go to `output/` (git-ign
 
 ## Reproducing the paper
 
-Every result number in the paper is a LaTeX macro written by the code (`numbers.tex`, which includes `numbers_snr.tex`, `numbers_gre_residual.tex` and `numbers_gre_sensitivity.tex`).
+Every result number in the paper is a LaTeX macro written by the code (`numbers.tex`, which includes `numbers_snr.tex`, `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` and `numbers_roi_position.tex`).
 
 | Paper item | Produced by | Output |
 |---|---|---|
@@ -71,6 +73,7 @@ Every result number in the paper is a LaTeX macro written by the code (`numbers.
 | Fig. S4 | `statistics_analysis_final.m` | `prfmap.png`, `dt2mapB.png`, `dt2mapA.png` |
 | Table 1, supplementary tables, statistics in the text | `statistics_analysis_final.m` | `output/results/statistics_results_final.txt`, `numbers.tex` |
 | GRE time-point residual, GRE sensitivity | `rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m` | `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` |
+| ROI-to-rod distances, ROI offsets, near-rod ROI position sensitivity, GRE at the 2DVSMSI ROI II positions | `rev_roi_position_sensitivity.m` (photo marks and crack: `data/probe_marks_photo.csv`) | `numbers_roi_position.tex` |
 | SNR (pseudo-replica) | `rev_pseudoreplica.m`, `rev_pseudoreplica_analysis.m`, `rev_write_dependence_summary.m` (raw data needed) | `numbers_snr.tex`, `data/noise_dependence_summary.mat` |
 | Single-measurement PFA precision (2b blocks) | `rev_2b_precision.m` (raw data needed), then `statistics_analysis_final.m` | `data/rev_2b_blocks.mat`, `numbers.tex` |
 | Readout field of view (265.8 mm) | `rev_readout_fov.m` (bundled Pulseq; scanned `.seq` files in `sequence/`) | console output, `output/supporting/readout_fov.mat` |

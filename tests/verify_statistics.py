@@ -516,6 +516,114 @@ if fb.exists():
         put('PrecSd'+RN[k_],'%.3f',np.std(rr_[:,k_],ddof=1)/np.sqrt(2)); put('BlockOneSlope'+RN[k_],'%.3f',sl1[k_]); put('BlockOneRmse'+RN[k_],'%.2f',r1[k_])
 else:
     for nm_ in PREC_NAMES: E[nm_]='NaN'
+# (5) added 2026-11-29: ROI-to-rod distances per method, ROI centre offsets, near-rod ROI position sensitivity
+# (rule sets A and B around both rod ends, data/probe_marks_photo.csv) and GRE at the 2DVSMSI ROI II positions.
+# Independent of rev_roi_position_sensitivity.m: own geometry, own candidate rules, own GRE/SOS signals and remote slopes.
+import csv as rp_csv
+rp_geo=s['geometry']; rp_px=np.asarray(rp_geo['px_100'],float); rp_rod100=np.asarray(rp_geo['rod_100'],float); rp_rod128=np.asarray(rp_geo['rod_128'],float)
+rp_pfa=legacy+[0,1]; rp_full=legacy.copy(); rp_gre=prfcoords.copy()
+def rp_half(x): return int(np.floor(x+0.5))
+def rp_roddist(c,rod,PX,k):
+    R1,R2,C1,C2=rod; r_,c_=c
+    dperp=(0.0 if C1<c_<C2 else min(abs(c_-C1),abs(c_-C2))*PX[1]) if R1<=r_<=R2 else np.nan
+    dcor=min(np.hypot((a-r_)*PX[0],(b-c_)*PX[1]) for a in (R1,R2) for b in (C1,C2))
+    dend=(0.0 if R1<r_<R2 else min(abs(r_-R1),abs(r_-R2))*PX[0]) if C1<=c_<=C2 else np.nan
+    if k in (0,3): return dperp if not np.isnan(dperp) else dcor
+    return np.nanmin([dcor,dend])
+rp_all=[]
+for nm_,cc_,rod_,PX_ in (('Pfa',rp_pfa,rp_rod100,rp_px),('Full',rp_full,rp_rod100,rp_px),('Gre',rp_gre,rp_rod128,np.array([2.,2.]))):
+    for k_ in range(4):
+        d_=rp_roddist(cc_[k_],rod_,PX_,k_); put('RoiDist'+nm_+RN[k_],'%.0f',d_); rp_all.append(rp_half(d_))
+put('RoiDistAllMin','%d',min(rp_all)); put('RoiDistAllMax','%d',max(rp_all))
+rp_nmm=lambda ij:(np.asarray(ij,float)-51)*rp_px; rp_gmm=lambda ij:(np.asarray(ij,float)-65)*2
+rp_off=[np.linalg.norm(rp_nmm(rp_pfa[k_])-rp_nmm(rp_full[k_])) for k_ in range(4)]
+rp_gap=[np.linalg.norm(rp_gmm(rp_gre[k_])-rp_nmm(cc_[k_])) for cc_ in (rp_pfa,rp_full) for k_ in range(4)]
+put('RoiOffsetPfaFull','%.1f',rp_off[0]); put('RoiGapGreMin','%.1f',min(rp_gap)); put('RoiGapGreMax','%.1f',max(rp_gap))
+rp_lam=B0*2*np.pi*GAMMA_BAR*1e6*dTE
+rp_ds9=-dphase/rp_lam
+rp_i8=[0]+list(range(2,NTP)); rp_p8=np.unwrap(g['phaseMAPr'][:,:,rp_i8],axis=2); rp_p8=rp_p8-rp_p8.mean(axis=2,keepdims=True)
+rp_ds8=-(rp_p8-rp_p8[oil,:].mean(axis=0)[None,None,:])/rp_lam
+def rp_win(V,c): return V[c[0]-2:c[0]+1,c[1]-2:c[1]+1].mean(axis=(0,1))
+rp_T=[np.asarray(r[k_],float) for k_ in ('temprp1','temp1','temp3')]
+# remote fwd coefficients recomputed from the recomputed GRE ROI signal (prf) and the SOS ROI means
+rp_m=[]
+for v_,(vi_,cc_) in enumerate(((0,rp_pfa),(2,rp_full))):
+    yy_=np.column_stack([rp_win(sos[:,:,:,vi_],cc_[k_]) for k_ in range(4)]); yy_=yy_-yy_.mean(axis=0)
+    X_=np.column_stack([lin_extrap(MIDT[:5,1+v_],MIDT[:5,0],prf[:5,k_]/ALIT) for k_ in (0,3)])
+    rp_m.append(regression(X_,yy_[:5][:,[0,3]],True)[0][-1])
+close('Remote fwd coefficients (PFA, Full) for the ROI position sensitivity',np.array(rp_m),
+      np.array([[f_ for f_ in FARS if f_['variant']==vn_ and f_['scheme']=='fwd'][0]['slopes'][0] for vn_ in ('PFA-SOS','Full-SOS')]),1e-10)
+rp_marks=[row for row in rp_csv.DictReader(ln for ln in open(data/'probe_marks_photo.csv',encoding='utf-8') if not ln.startswith('#'))]
+rp_crack=[m_ for m_ in rp_marks if m_['kind']=='crack'][0]
+rp_cb=sorted([float(rp_crack['row_mm']),float(rp_crack['row_end_mm'])])+[float(rp_crack['col_mm']),float(rp_crack['col_end_mm'])]
+def rp_rect(c,h,b): return np.hypot(max(b[0]-(c[0]+h[0]),(c[0]-h[0])-b[1],0.0),max(b[2]-(c[1]+h[1]),(c[1]-h[1])-b[3],0.0))
+def rp_pt(p,b): return np.hypot(max(b[0]-p[0],p[0]-b[1],0.0),max(b[2]-p[1],p[1]-b[3],0.0))
+def rp_idx(c,b): return c[0]+1>=b[0] and c[0]-1<=b[1] and c[1]+1>=b[2] and c[1]-1<=b[3]
+RP_ROD=[-28.,52.,-6.,4.]; rp_hg=np.array([3.,3.]); rp_hn=1.5*rp_px
+def rp_lit(y,T): return rms((y[5:9]-y[0])/ALIT-(T[5:9]-T[0]))
+def rp_fwd(y,T,m): return rms((y[5:9]-y[0])/m-(T[5:9]-T[0]))
+rp_res={}
+for set_ in 'AB':
+    holes=[m_ for m_ in rp_marks if m_['set']==set_ and m_['kind']=='hole']
+    for e_,(endn,pk) in enumerate((('Two','II'),('Three','III'))):
+        hp=[m_ for m_ in holes if m_['probe']==pk]; assert len(hp)==1,(set_,pk)
+        hc=np.array([float(hp[0]['row_mm']),float(hp[0]['col_mm'])]); hr=float(hp[0]['diam_mm'])/2; k_=1 if pk=='II' else 2
+        rows_=[]
+        for i_ in range(3,127):
+            for j_ in range(3,127):
+                p_=rp_gmm([i_,j_]); nij=[rp_half(51+p_[0]/rp_px[0]),rp_half(51+p_[1]/rp_px[1])]; q_=rp_nmm(nij)
+                if np.linalg.norm(p_-hc)>15+1e-9: continue
+                if set_=='A':
+                    dc_=rp_pt(p_,RP_ROD)
+                    if dc_<4-1e-9 or dc_>14+1e-9: continue
+                    if not (p_[0]>=42 if pk=='II' else p_[0]<=-18): continue
+                    if rp_idx([i_,j_],rp_rod128) or rp_idx(nij,rp_rod100): continue
+                    if rp_rect(p_,rp_hg,[hc[0],hc[0],hc[1],hc[1]])<hr or rp_rect(q_,rp_hn,[hc[0],hc[0],hc[1],hc[1]])<hr: continue
+                else:
+                    gw_=rp_rect(p_,rp_hg,RP_ROD)
+                    if gw_<4-1e-8 or gw_>14+1e-8: continue
+                    if (p_[0]-12>0)!=(pk=='II'): continue
+                    if any(rp_rect(p_,rp_hg,[float(m_['row_mm'])]*2+[float(m_['col_mm'])]*2)<=float(m_['diam_mm'])/2+1e-9 for m_ in holes): continue
+                if rp_rect(p_,rp_hg,rp_cb)<=1e-9 or rp_rect(q_,rp_hn,rp_cb)<=1e-9: continue
+                yp_=rp_win(sos[:,:,:,0],nij); yf_=rp_win(sos[:,:,:,2],nij)
+                rows_.append((rp_pt(p_,RP_ROD),rp_lit(rp_win(rp_ds9,[i_,j_]),rp_T[0][:,k_]),rp_fwd(yp_,rp_T[1][:,k_],rp_m[0]),rp_fwd(yf_,rp_T[2][:,k_],rp_m[1])))
+        A_=np.array(rows_); d_,gl_,pa_,fu_=A_.T; tag=set_+endn
+        put('RposMedGreRule'+tag,'%.2f',np.median(gl_)); put('RposMedPfaRule'+tag,'%.2f',np.median(pa_)); put('RposMedFullRule'+tag,'%.2f',np.median(fu_))
+        for bn_,sel_ in (('',np.ones(len(d_),bool)),('Near',d_<=8),('Far',(d_>8)&(d_<=14)),('Out',d_>14)):
+            if bn_=='Out' and set_=='A': continue
+            nb_=int(sel_.sum()); put('RposNumRule'+tag+bn_,'%d',nb_)
+            if nb_==0:
+                for z_ in ('Pfa','Full','Both'): E['Rpos'+z_+'PctRule'+tag+bn_]='--'
+                w_=[np.nan]*3
+            else:
+                w_=[rp_half(100*np.mean(pa_[sel_]<gl_[sel_])),rp_half(100*np.mean(fu_[sel_]<gl_[sel_])),rp_half(100*np.mean((pa_[sel_]<gl_[sel_])&(fu_[sel_]<gl_[sel_])))]
+                for z_,wv_ in zip(('Pfa','Full','Both'),w_): put('Rpos'+z_+'PctRule'+tag+bn_,'%d',wv_)
+            rp_res[(set_,endn,bn_)]=[nb_]+w_
+for endn in ('Two','Three'):
+    for bn_ in ('','Near','Far'):
+        v_=np.array([rp_res[(st_,endn,bn_)] for st_ in 'AB'],float); tag=endn+bn_
+        put('RposNumMin'+tag,'%d',np.nanmin(v_[:,0])); put('RposNumMax'+tag,'%d',np.nanmax(v_[:,0]))
+        for z_,nm_ in enumerate(('Pfa','Full','Both')):
+            put('Rpos'+nm_+'PctMin'+tag,'%d',np.nanmin(v_[:,1+z_])); put('Rpos'+nm_+'PctMax'+tag,'%d',np.nanmax(v_[:,1+z_]))
+rp_mag=np.asarray(g['magmap'],float)
+rp_ref=np.median(np.concatenate([rp_mag[c_[0]-2:c_[0]+1,c_[1]-2:c_[1]+1].ravel() for c_ in (rp_gre[0],rp_gre[3])]))
+rp_ph=np.asarray(g['phaseMAPr'],float); rp_sw=np.zeros(rp_ph.shape[:2],bool)
+for t_ in range(NTP):
+    p_=rp_ph[:,:,t_]; dr_=np.abs(np.diff(p_,axis=0))>np.pi; dc_=np.abs(np.diff(p_,axis=1))>np.pi
+    rp_sw[:-1,:]|=dr_; rp_sw[1:,:]|=dr_; rp_sw[:,:-1]|=dc_; rp_sw[:,1:]|=dc_
+rp_two=[]
+for cc_ in (rp_pfa[1],rp_full[1]):
+    c_=[rp_half(65+v_/2) for v_ in rp_nmm(cc_)]; T_=rp_T[0][:,1]
+    y9_=rp_win(rp_ds9,c_); y8_=rp_win(rp_ds8,c_); mw_=rp_mag[c_[0]-2:c_[0]+1,c_[1]-2:c_[1]+1]/rp_ref
+    rp_two.append([mw_.min(),mw_.max(),int(rp_sw[c_[0]-2:c_[0]+1,c_[1]-2:c_[1]+1].sum()),
+                   rms(loo_roi(y9_[:,None],T_[:,None])),rms(loo_roi(y8_[:,None],T_[rp_i8][:,None])),rp_lit(y9_,T_),
+                   rms((y8_[4:8]-y8_[0])/ALIT-(T_[5:9]-T_[0]))])
+rp_two=np.array(rp_two)
+put('GreAtTwoMagMin','%.2f',rp_two[:,0].min()); put('GreAtTwoMagMax','%.2f',rp_two[:,1].max())
+put('GreAtTwoWrapMin','%d',rp_two[:,2].min()); put('GreAtTwoWrapMax','%d',rp_two[:,2].max())
+for nm_,col_,fm_ in (('CalNine',3,'%.1f'),('CalEight',4,'%.1f'),('LitNine',5,'%.0f'),('LitEight',6,'%.1f')):
+    put('GreAtTwo'+nm_+'Min',fm_,rp_two[:,col_].min()); put('GreAtTwo'+nm_+'Max',fm_,rp_two[:,col_].max())
+checks.append({'check':'ROI position sensitivity: candidates, errors and depth bins recomputed for rule sets A and B (%d/%d/%d/%d windows)'%tuple(rp_res[(a_,b_,'')][0] for a_ in 'AB' for b_ in ('Two','Three')),'passed':True})
 def read_macros(path,seen=None):
     seen=seen if seen is not None else set(); path=Path(path)
     if not path.exists() and (base/'results'/path.name).exists():

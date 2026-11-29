@@ -1,0 +1,34 @@
+# Probe-insertion marks and the gel crack seen in main-text Fig. 1 (TBME/figures/phantom.jpg), registered to the MR images.
+# Coordinates: physical centred MR coordinates in mm (row = readout, increasing downwards on the displayed images;
+# column = phase encoding, increasing to the right), the frame of analysis_geometry.m (GRE: (index-65)*2 mm).
+# set A: registration of 2026-11-29 (Claude review, round F): rod end faces (photo x 785/1304 px = 80 mm) and axis;
+#        photo left end = displayed top end; rotation, no mirror (fibre I dark dot in GRE matches mark D, not B).
+#        E and F are placed relative to the rod end faces (mean of rod_100 and rod_128 ends); diameters = half-maximum
+#        of the yellow-green stain, +-10 %.
+# set B: independent registration of 2026-11-29 (Codex review, %TEMP%\cdx_roi\registration.json, q1_registration.py):
+#        rod ends GRE (51,64.5)-(91,64.5); marks H1-H12, row/col_mm = (GRE index - 65)*2; probe III = H5 (= hole E,
+#        confirmed by the first author 2026-11-29), probe II = H7.
+# crack: the gel crack along the rod axis beyond the probe-III end, visible in Fig. 1 (16-29 mm and 2-8 mm beyond the
+#        end face) and in the MR data (14-27 mm; one native voxel on the axis); strip covers the MR line (+-1.3 mm)
+#        and the photo position (+0.4..+2.3 mm) from the end face (-28.6 mm) to the phantom edge.
+# probe = probe number of the mark (empty: not used for a probe). Used by code/supporting_analyses/rev_roi_position_sensitivity.m
+set,id,kind,probe,row_mm,col_mm,diam_mm,row_end_mm,col_end_mm
+A,A,hole,IV,-22.5,23.1,2.7,,
+A,B,hole,,8.6,22.2,4.2,,
+A,C,hole,,-20.5,-24.5,5.5,,
+A,D,hole,I,9.2,-24.4,3.1,,
+A,E,hole,III,-30.1,0.9,6.2,,
+A,F,hole,II,58.4,-0.9,6.6,,
+B,H1,hole,IV,-22.292,22.776,2.700,,
+B,H2,hole,,8.981,22.509,4.076,,
+B,H3,hole,,-19.306,-24.642,5.389,,
+B,H4,hole,I,10.398,-23.731,3.014,,
+B,H5,hole,III,-31.693,-0.500,5.378,,
+B,H6,hole,,-28.953,-9.918,2.954,,
+B,H7,hole,II,59.293,1.063,5.907,,
+B,H8,hole,,47.066,-10.040,3.053,,
+B,H9,hole,,49.165,11.480,6.871,,
+B,H10,hole,,-47.984,-39.007,4.840,,
+B,H11,hole,,72.315,-33.787,3.771,,
+B,H12,hole,,-12.781,-27.507,2.103,,
+AB,crack,crack,,-28.6,-1.3,,-57.3,2.3

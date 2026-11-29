@@ -1277,13 +1277,14 @@ fprintf(fid,'%%     BaBias/BaLo/BaHi<Seq>Tp<Word> (Table S3), BaBiasMin/Max, Dem
 fprintf(fid,'%%     comparison time point), TcmpMin/Max<Seq>, Tref, ThrPct<Seq>, Fit*, Temp*, Num*, Gap*, Win*, Dist<Roi>.\n');
 fprintf(fid,'%%   Signs: Bias*/Ba*Lo/Ba*Hi/BaBiasMin/Max carry an explicit sign as plain ASCII text; wrap in $...$ for a minus sign.\n');
 fprintf(fid,'%%   Use \\nName{} (not \\nName followed by a letter) in running text.\n');
-fprintf(fid,'%% SNR, GRE residual SDs and GRE sensitivity are written by the supporting scripts (numbers_*.tex) and included at the end.\n');
+fprintf(fid,'%% SNR, GRE residual SDs, GRE sensitivity and ROI position numbers are written by the supporting scripts (numbers_*.tex) and included at the end.\n');
 for i = 1:numel(M)
     fprintf(fid,'\\newcommand{\\n%s}{%s}\n', M(i).name, M(i).val);
 end
 fprintf(fid,'\\InputIfFileExists{results/numbers_snr.tex}{}{}\n');
 fprintf(fid,'\\InputIfFileExists{results/numbers_gre_residual.tex}{}{}\n');
 fprintf(fid,'\\InputIfFileExists{results/numbers_gre_sensitivity.tex}{}{}\n');
+fprintf(fid,'\\InputIfFileExists{results/numbers_roi_position.tex}{}{}\n');   % rev_roi_position_sensitivity.m (added 2026-11-29)
 fclose(fid);
 end
 

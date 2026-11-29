@@ -1,5 +1,5 @@
 {
-  "passed": 206,
+  "passed": 208,
   "checks": [
     {
       "check": "nine time points in probe temperatures and ROI series (ROI coordinates constant)",
@@ -1024,12 +1024,21 @@
       "kind": "independent"
     },
     {
-      "check": "549 LaTeX macros equal recomputed / stored values",
+      "check": "Remote fwd coefficients (PFA, Full) for the ROI position sensitivity",
+      "max_absolute_difference": 2.1094237467877974e-15,
+      "kind": "independent"
+    },
+    {
+      "check": "ROI position sensitivity: candidates, errors and depth bins recomputed for rule sets A and B (54/57/58/38 windows)",
+      "passed": true
+    },
+    {
+      "check": "694 LaTeX macros equal recomputed / stored values",
       "passed": true,
       "kind": "consistency"
     }
   ],
   "scope": "Independent least-squares LOOCV, per-ROI slopes and R2, stored cluster resamples (common-slope CI and paired PFA-Full difference), B0 from the DICOM header and BA identities.",
-  "independently_recomputed": 192,
+  "independently_recomputed": 194,
   "consistency": 14
 }

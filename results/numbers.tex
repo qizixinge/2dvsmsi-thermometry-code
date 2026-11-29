@@ -10,7 +10,7 @@
 %     comparison time point), TcmpMin/Max<Seq>, Tref, ThrPct<Seq>, Fit*, Temp*, Num*, Gap*, Win*, Dist<Roi>.
 %   Signs: Bias*/Ba*Lo/Ba*Hi/BaBiasMin/Max carry an explicit sign as plain ASCII text; wrap in $...$ for a minus sign.
 %   Use \nName{} (not \nName followed by a letter) in running text.
-% SNR, GRE residual SDs and GRE sensitivity are written by the supporting scripts (numbers_*.tex) and included at the end.
+% SNR, GRE residual SDs, GRE sensitivity and ROI position numbers are written by the supporting scripts (numbers_*.tex) and included at the end.
 \newcommand{\nGreWinSec}{25.4}
 \newcommand{\nGreScanSec}{27}
 \newcommand{\nBZero}{2.89}
@@ -529,3 +529,4 @@
 \InputIfFileExists{results/numbers_snr.tex}{}{}
 \InputIfFileExists{results/numbers_gre_residual.tex}{}{}
 \InputIfFileExists{results/numbers_gre_sensitivity.tex}{}{}
+\InputIfFileExists{results/numbers_roi_position.tex}{}{}
