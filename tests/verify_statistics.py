@@ -13,6 +13,10 @@ ROI II position sensitivity and the 2b back-to-back PFA precision (data/rev_2b_b
 
 2026-11-27: ROI neighbourhood (every ROI shifted by up to 2 voxels) recomputed by tests/nbr_check.py, an independent
 implementation of tests/NBR_SPEC.md, and compared with the NBR struct and the Nbr* macros.
+
+2026-11-30: near-rod ROI positions with the 2026-11-30 exclusions (hole marks of both registrations, probe-II-end
+streak, probe-III-end damaged band; GRE and native window), GRE signal-fraction bins, the 10 mm probe-hole split and
+per-bin medians recomputed here (streak distance by dense sampling of the segment, not by the MATLAB clipping formula).
 """
 from pathlib import Path
 import sys, os
@@ -516,7 +520,7 @@ if fb.exists():
         put('PrecSd'+RN[k_],'%.3f',np.std(rr_[:,k_],ddof=1)/np.sqrt(2)); put('BlockOneSlope'+RN[k_],'%.3f',sl1[k_]); put('BlockOneRmse'+RN[k_],'%.2f',r1[k_])
 else:
     for nm_ in PREC_NAMES: E[nm_]='NaN'
-# (5) added 2026-11-29: ROI-to-rod distances per method, ROI centre offsets, near-rod ROI position sensitivity
+# (5) added 2026-11-29 (exclusions, signal and hole bins, medians changed 2026-11-30): ROI-to-rod distances per method, ROI centre offsets, near-rod ROI position sensitivity
 # (rule sets A and B around both rod ends, data/probe_marks_photo.csv) and GRE at the 2DVSMSI ROI II positions.
 # Independent of rev_roi_position_sensitivity.m: own geometry, own candidate rules, own GRE/SOS signals and remote slopes.
 import csv as rp_csv
@@ -554,20 +558,32 @@ for v_,(vi_,cc_) in enumerate(((0,rp_pfa),(2,rp_full))):
 close('Remote fwd coefficients (PFA, Full) for the ROI position sensitivity',np.array(rp_m),
       np.array([[f_ for f_ in FARS if f_['variant']==vn_ and f_['scheme']=='fwd'][0]['slopes'][0] for vn_ in ('PFA-SOS','Full-SOS')]),1e-10)
 rp_marks=[row for row in rp_csv.DictReader(ln for ln in open(data/'probe_marks_photo.csv',encoding='utf-8') if not ln.startswith('#'))]
-rp_crack=[m_ for m_ in rp_marks if m_['kind']=='crack'][0]
-rp_cb=sorted([float(rp_crack['row_mm']),float(rp_crack['row_end_mm'])])+[float(rp_crack['col_mm']),float(rp_crack['col_end_mm'])]
+rp_f=lambda m_,k_: float(m_[k_])
+rp_holes=[(rp_f(m_,'row_mm'),rp_f(m_,'col_mm'),rp_f(m_,'diam_mm')/2) for m_ in rp_marks if m_['kind']=='hole']   # both registrations
+assert len(rp_holes)==18,('expected 6 + 12 hole marks',len(rp_holes))
+rp_st=[m_ for m_ in rp_marks if m_['kind']=='streak']; assert len(rp_st)==1
+rp_seg=np.linspace(0,1,20001)[:,None]*(np.array([rp_f(rp_st[0],'row_end_mm'),rp_f(rp_st[0],'col_end_mm')])-np.array([rp_f(rp_st[0],'row_mm'),rp_f(rp_st[0],'col_mm')]))+np.array([rp_f(rp_st[0],'row_mm'),rp_f(rp_st[0],'col_mm')])
+rp_sthw=rp_f(rp_st[0],'diam_mm')/2
+rp_dm=[m_ for m_ in rp_marks if m_['kind']=='damage']; assert len(rp_dm)==1
+rp_band=sorted([rp_f(rp_dm[0],'row_mm'),rp_f(rp_dm[0],'row_end_mm')])+sorted([rp_f(rp_dm[0],'col_mm'),rp_f(rp_dm[0],'col_end_mm')])
 def rp_rect(c,h,b): return np.hypot(max(b[0]-(c[0]+h[0]),(c[0]-h[0])-b[1],0.0),max(b[2]-(c[1]+h[1]),(c[1]-h[1])-b[3],0.0))
 def rp_pt(p,b): return np.hypot(max(b[0]-p[0],p[0]-b[1],0.0),max(b[2]-p[1],p[1]-b[3],0.0))
 def rp_idx(c,b): return c[0]+1>=b[0] and c[0]-1<=b[1] and c[1]+1>=b[2] and c[1]-1<=b[3]
+def rp_segdist(c,h):   # window rectangle to streak segment, by sampling the segment every 0.8 micrometre
+    dr_=np.maximum(np.maximum((c[0]-h[0])-rp_seg[:,0],rp_seg[:,0]-(c[0]+h[0])),0.0); dc_=np.maximum(np.maximum((c[1]-h[1])-rp_seg[:,1],rp_seg[:,1]-(c[1]+h[1])),0.0)
+    return float(np.min(np.hypot(dr_,dc_)))
 RP_ROD=[-28.,52.,-6.,4.]; rp_hg=np.array([3.,3.]); rp_hn=1.5*rp_px
 def rp_lit(y,T): return rms((y[5:9]-y[0])/ALIT-(T[5:9]-T[0]))
 def rp_fwd(y,T,m): return rms((y[5:9]-y[0])/m-(T[5:9]-T[0]))
-rp_res={}
+rp_mag=np.asarray(g['magmap'],float)
+rp_ref=np.median(np.concatenate([rp_mag[c_[0]-2:c_[0]+1,c_[1]-2:c_[1]+1].ravel() for c_ in (rp_gre[0],rp_gre[3])]))
+for k_ in range(4): put('GreSigRoi'+RN[k_],'%.2f',rp_mag[rp_gre[k_][0]-2:rp_gre[k_][0]+1,rp_gre[k_][1]-2:rp_gre[k_][1]+1].mean()/rp_ref)
+rp_res={}; rp_near=[]
 for set_ in 'AB':
     holes=[m_ for m_ in rp_marks if m_['set']==set_ and m_['kind']=='hole']
     for e_,(endn,pk) in enumerate((('Two','II'),('Three','III'))):
         hp=[m_ for m_ in holes if m_['probe']==pk]; assert len(hp)==1,(set_,pk)
-        hc=np.array([float(hp[0]['row_mm']),float(hp[0]['col_mm'])]); hr=float(hp[0]['diam_mm'])/2; k_=1 if pk=='II' else 2
+        hc=np.array([float(hp[0]['row_mm']),float(hp[0]['col_mm'])]); k_=1 if pk=='II' else 2
         rows_=[]
         for i_ in range(3,127):
             for j_ in range(3,127):
@@ -578,35 +594,35 @@ for set_ in 'AB':
                     if dc_<4-1e-9 or dc_>14+1e-9: continue
                     if not (p_[0]>=42 if pk=='II' else p_[0]<=-18): continue
                     if rp_idx([i_,j_],rp_rod128) or rp_idx(nij,rp_rod100): continue
-                    if rp_rect(p_,rp_hg,[hc[0],hc[0],hc[1],hc[1]])<hr or rp_rect(q_,rp_hn,[hc[0],hc[0],hc[1],hc[1]])<hr: continue
                 else:
                     gw_=rp_rect(p_,rp_hg,RP_ROD)
                     if gw_<4-1e-8 or gw_>14+1e-8: continue
                     if (p_[0]-12>0)!=(pk=='II'): continue
-                    if any(rp_rect(p_,rp_hg,[float(m_['row_mm'])]*2+[float(m_['col_mm'])]*2)<=float(m_['diam_mm'])/2+1e-9 for m_ in holes): continue
-                if rp_rect(p_,rp_hg,rp_cb)<=1e-9 or rp_rect(q_,rp_hn,rp_cb)<=1e-9: continue
+                if any(rp_rect(w_,hw_,[hr_,hr_,hcol_,hcol_])<=rad_+1e-9 for hr_,hcol_,rad_ in rp_holes for w_,hw_ in ((p_,rp_hg),(q_,rp_hn))): continue
+                sd_=min(rp_segdist(p_,rp_hg),rp_segdist(q_,rp_hn)); rp_near.append(abs(sd_-rp_sthw))
+                if sd_<=rp_sthw+1e-9: continue
+                if rp_rect(p_,rp_hg,rp_band)<=1e-9 or rp_rect(q_,rp_hn,rp_band)<=1e-9: continue
                 yp_=rp_win(sos[:,:,:,0],nij); yf_=rp_win(sos[:,:,:,2],nij)
-                rows_.append((rp_pt(p_,RP_ROD),rp_lit(rp_win(rp_ds9,[i_,j_]),rp_T[0][:,k_]),rp_fwd(yp_,rp_T[1][:,k_],rp_m[0]),rp_fwd(yf_,rp_T[2][:,k_],rp_m[1])))
-        A_=np.array(rows_); d_,gl_,pa_,fu_=A_.T; tag=set_+endn
-        put('RposMedGreRule'+tag,'%.2f',np.median(gl_)); put('RposMedPfaRule'+tag,'%.2f',np.median(pa_)); put('RposMedFullRule'+tag,'%.2f',np.median(fu_))
-        for bn_,sel_ in (('',np.ones(len(d_),bool)),('Near',d_<=8),('Far',(d_>8)&(d_<=14)),('Out',d_>14)):
+                sig_=rp_mag[i_-2:i_+1,j_-2:j_+1].mean()/rp_ref
+                rows_.append((rp_pt(p_,RP_ROD),sig_,np.linalg.norm(p_-hc),rp_lit(rp_win(rp_ds9,[i_,j_]),rp_T[0][:,k_]),rp_fwd(yp_,rp_T[1][:,k_],rp_m[0]),rp_fwd(yf_,rp_T[2][:,k_],rp_m[1])))
+        A_=np.array(rows_); d_,sg_,hd_,gl_,pa_,fu_=A_.T; tag=set_+endn
+        for bn_,sel_,med_ in (('',np.ones(len(d_),bool),1),('Near',d_<=8,1),('Far',(d_>8)&(d_<=14),1),('Out',d_>14,1),
+                              ('SigLow',sg_<0.25,1),('SigMid',(sg_>=0.25)&(sg_<0.5),1),('SigHigh',sg_>=0.5,1),('HoleNear',hd_<=10,0),('HoleFar',hd_>10,0)):
             if bn_=='Out' and set_=='A': continue
             nb_=int(sel_.sum()); put('RposNumRule'+tag+bn_,'%d',nb_)
             if nb_==0:
                 for z_ in ('Pfa','Full','Both'): E['Rpos'+z_+'PctRule'+tag+bn_]='--'
+                if med_:
+                    for z_ in ('Gre','Pfa','Full','DiffPfa','DiffFull'): E['RposMed'+z_+'Rule'+tag+bn_]='--'
                 w_=[np.nan]*3
             else:
                 w_=[rp_half(100*np.mean(pa_[sel_]<gl_[sel_])),rp_half(100*np.mean(fu_[sel_]<gl_[sel_])),rp_half(100*np.mean((pa_[sel_]<gl_[sel_])&(fu_[sel_]<gl_[sel_])))]
                 for z_,wv_ in zip(('Pfa','Full','Both'),w_): put('Rpos'+z_+'PctRule'+tag+bn_,'%d',wv_)
+                if med_:
+                    for z_,mv_ in zip(('Gre','Pfa','Full','DiffPfa','DiffFull'),(gl_[sel_],pa_[sel_],fu_[sel_],gl_[sel_]-pa_[sel_],gl_[sel_]-fu_[sel_])):
+                        put('RposMed'+z_+'Rule'+tag+bn_,'%.2f',np.median(mv_))
             rp_res[(set_,endn,bn_)]=[nb_]+w_
-for endn in ('Two','Three'):
-    for bn_ in ('','Near','Far'):
-        v_=np.array([rp_res[(st_,endn,bn_)] for st_ in 'AB'],float); tag=endn+bn_
-        put('RposNumMin'+tag,'%d',np.nanmin(v_[:,0])); put('RposNumMax'+tag,'%d',np.nanmax(v_[:,0]))
-        for z_,nm_ in enumerate(('Pfa','Full','Both')):
-            put('Rpos'+nm_+'PctMin'+tag,'%d',np.nanmin(v_[:,1+z_])); put('Rpos'+nm_+'PctMax'+tag,'%d',np.nanmax(v_[:,1+z_]))
-rp_mag=np.asarray(g['magmap'],float)
-rp_ref=np.median(np.concatenate([rp_mag[c_[0]-2:c_[0]+1,c_[1]-2:c_[1]+1].ravel() for c_ in (rp_gre[0],rp_gre[3])]))
+assert min(rp_near)>0.01,('a window lies within 0.01 mm of the streak threshold; sampling and exact distance could disagree',min(rp_near))
 rp_ph=np.asarray(g['phaseMAPr'],float); rp_sw=np.zeros(rp_ph.shape[:2],bool)
 for t_ in range(NTP):
     p_=rp_ph[:,:,t_]; dr_=np.abs(np.diff(p_,axis=0))>np.pi; dc_=np.abs(np.diff(p_,axis=1))>np.pi
@@ -623,7 +639,7 @@ put('GreAtTwoMagMin','%.2f',rp_two[:,0].min()); put('GreAtTwoMagMax','%.2f',rp_t
 put('GreAtTwoWrapMin','%d',rp_two[:,2].min()); put('GreAtTwoWrapMax','%d',rp_two[:,2].max())
 for nm_,col_,fm_ in (('CalNine',3,'%.1f'),('CalEight',4,'%.1f'),('LitNine',5,'%.0f'),('LitEight',6,'%.1f')):
     put('GreAtTwo'+nm_+'Min',fm_,rp_two[:,col_].min()); put('GreAtTwo'+nm_+'Max',fm_,rp_two[:,col_].max())
-checks.append({'check':'ROI position sensitivity: candidates, errors and depth bins recomputed for rule sets A and B (%d/%d/%d/%d windows)'%tuple(rp_res[(a_,b_,'')][0] for a_ in 'AB' for b_ in ('Two','Three')),'passed':True})
+checks.append({'check':'ROI position sensitivity: candidates (2026-11-30 exclusions), errors, distance, GRE-signal and probe-hole bins and per-bin medians recomputed for rule sets A and B (%d/%d/%d/%d windows)'%tuple(rp_res[(a_,b_,'')][0] for a_ in 'AB' for b_ in ('Two','Three')),'passed':True})
 def read_macros(path,seen=None):
     seen=seen if seen is not None else set(); path=Path(path)
     if not path.exists() and (base/'results'/path.name).exists():

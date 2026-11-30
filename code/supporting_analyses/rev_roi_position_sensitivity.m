@@ -1,6 +1,6 @@
 % Purpose: ROI-to-rod distances on each method's own image, ROI centre offsets between methods, a rule-defined
 % near-rod ROI position sensitivity around both rod ends (two rule sets), and GRE evaluated at the 2DVSMSI ROI II
-% positions.  Writes TBME/results/numbers_roi_position.tex (macros RoiDist*, RoiOffset*, Rpos*, GreAtTwo*) and
+% positions.  Writes TBME/results/numbers_roi_position.tex (macros RoiDist*, RoiOffset*, Rpos*, GreSigRoi*, GreAtTwo*) and
 % roi_position_sensitivity.mat (candidate table) to VSMSI_REV_DIR (or ./out).
 %
 % PRE-SPECIFIED on 2026-11-29, before any candidate error was computed in this script:
@@ -27,6 +27,29 @@
 %     fraction = TE 5 ms magnitude / median of the GRE ROI I and IV windows; spatial wrap = |raw neighbour phase
 %     difference| > pi at any of the nine time points; errors with the pipeline 9-time-point temporal unwrapping and
 %     with time point 2 removed before unwrapping (8 time points).
+%
+% CHANGED on 2026-11-30 (user decision of 2026-11-30, taken AFTER the results above had been seen; both rod ends are
+% reported again):
+%   Holes (stricter, both rule sets): excluded if the GRE or the native window touches or overlaps any hole mark of
+%     either registration (all hole rows of set A and set B; touch = rectangle-to-mark-centre distance <= radius).
+%     This replaces the target-hole test of rule set A and the GRE-only all-marks test of rule set B.
+%   Streak (both rule sets): a dye-filled diagonal streak beside the probe-II end (csv kind = streak; segment
+%     (42,5)-(55,13) mm, half-width 1.5 mm, approximated by eye); excluded if the GRE or native window comes within
+%     1.5 mm of the segment.
+%   Damaged band (both rule sets): the gel in front of the probe-III end face cracked along the axis; the band of rod
+%     width from the end face to the phantom edge (rows -80..-28 mm, columns -6..+4 mm; csv kind = damage) is
+%     excluded if the GRE or native window touches or overlaps it.  This replaces the narrow crack strip (which lies
+%     inside the band; the crack row stays in the csv for provenance).
+%   All other rule criteria (distance rules, end selection, <= 15 mm from the target probe-hole centre, nearest native
+%     voxel) are unchanged.
+% ADDED on 2026-11-30, POST HOC (defined after the distance-grouped results had been seen):
+%   GRE signal grouping: GRE signal fraction = mean of the GRE magnitude map (magmap) over the GRE 3x3 window /
+%     median of the archived GRE ROI I and IV 3x3 windows (mref, as in section 4); bins < 0.25, 0.25 to < 0.5, >= 0.5
+%     (thresholds written down before the grouping was computed).  Macros GreSigRoi<I..IV> give the archived ROIs.
+%   Probe-hole distance split: window centre to target probe-hole centre <= 10 mm (HoleNear) vs > 10 mm (HoleFar).
+%   Medians per distance and signal bin: RposMed<Gre|Pfa|Full><tag><bin> (RMSE, degC) and RposMedDiff<Pfa|Full>
+%     <tag><bin> = median of the paired difference GRE RMSE minus PFA / Full RMSE (degC).
+%   The unused cross-rule-set range macros (RposNumMin*, Rpos*PctMin/Max*) were removed.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths();
@@ -72,15 +95,25 @@ win  = @(V,c) squeeze(mean(V(c(1)-1:c(1)+1, c(2)-1:c(2)+1, :), [1 2]));
 lit  = @(y,T) sqrt(mean(((y(6:9)-y(1))/ALIT - (T(6:9)-T(1))).^2));
 fwd  = @(y,T,m) sqrt(mean(((y(6:9)-y(1))/m - (T(6:9)-T(1))).^2));
 
+% ---- GRE signal reference (moved here 2026-11-30): median magnitude of the archived GRE ROI I and IV 3x3 windows
+gwin = @(c) mag(c(1)-1:c(1)+1, c(2)-1:c(2)+1);
+mref = median([reshape(gwin(g.prf_roi(1,:)),[],1); reshape(gwin(g.prf_roi(4,:)),[],1)]);
+for k = 1:4, M = put(M, ['GreSigRoi' rn{k}], '%.2f', mean(gwin(g.prf_roi(k,:)),'all')/mref); end
+
 % ---- 3. candidates (rule sets A, B) around both rod ends
 rodmm = [-28 52 -6 4];
 rectdist = @(c,h,b) hypot(max([b(1)-(c(1)+h(1)), (c(1)-h(1))-b(2), 0]), max([b(3)-(c(2)+h(2)), (c(2)-h(2))-b(4), 0]));   % rectangle centre c, half size h, to box b
 ptdist = @(p,b) hypot(max([b(1)-p(1), p(1)-b(2), 0]), max([b(3)-p(2), p(2)-b(4), 0]));
-crk = mk(mk.kind=="crack",:);  crackbox = [crk.row_mm(1) crk.row_end_mm(1)];  crackbox = [sort(crackbox) crk.col_mm(1) crk.col_end_mm(1)];
 idxbox = @(c, b) (c(1)+1 >= b(1) && c(1)-1 <= b(2) && c(2)+1 >= b(3) && c(2)-1 <= b(4));
+hall = mk(mk.kind=="hole",:);  hall = [hall.row_mm hall.col_mm hall.diam_mm/2];            % hole marks of both registrations
+stk = mk(mk.kind=="streak",:); assert(height(stk)==1, 'rev:Streak', 'One streak row expected. Fix: check data/probe_marks_photo.csv.');
+seg = [stk.row_mm stk.col_mm; stk.row_end_mm stk.col_end_mm]; stk_hw = stk.diam_mm/2;
+dmg = mk(mk.kind=="damage",:); assert(height(dmg)==1, 'rev:Damage', 'One damage row expected. Fix: check data/probe_marks_photo.csv.');
+band = [sort([dmg.row_mm dmg.row_end_mm]) sort([dmg.col_mm dmg.col_end_mm])];
 hn = [1.5*px(1) 1.5*px(2)]; hg = [3 3];
 endname = {'Two','Three'}; probe_id = [2 3]; endsel = {@(p) p(1) >= 42, @(p) p(1) <= -18};
-C = struct('set',{},'end',{},'gre',{},'nat',{},'mm',{},'depth',{},'glit',{},'pfa',{},'full',{});
+nexcl = zeros(2,2,3);   % set x end x {hole, streak, band}: windows removed by the 2026-11-30 exclusions (first that applies)
+C = struct('set',{},'end',{},'gre',{},'nat',{},'mm',{},'depth',{},'sig',{},'hdist',{},'glit',{},'pfa',{},'full',{});
 for set_ = 'AB'
     marks = mk(mk.set==string(set_) & mk.kind=="hole",:);
     for e = 1:2
@@ -92,57 +125,70 @@ for set_ = 'AB'
             if set_ == 'A'
                 dc = ptdist(p, rodmm); if dc < 4 - 1e-9 || dc > 14 + 1e-9 || ~endsel{e}(p), continue, end
                 if idxbox([i j], g.rod_128) || idxbox(nij, g.rod_100), continue, end
-                if rectdist(p,hg,[h(1) h(1) h(2) h(2)]) < h(3) || rectdist(q,hn,[h(1) h(1) h(2) h(2)]) < h(3), continue, end
             else
                 gw = rectdist(p, hg, rodmm); if gw < 4 - 1e-8 || gw > 14 + 1e-8, continue, end
                 if (p(1) - 12 > 0) ~= (e == 1), continue, end
-                hit = false;
-                for z = 1:height(marks), if rectdist(p,hg,[marks.row_mm(z)*[1 1] marks.col_mm(z)*[1 1]]) <= marks.diam_mm(z)/2 + 1e-9, hit = true; break, end, end
-                if hit, continue, end
             end
-            if rectdist(p,hg,crackbox) <= 1e-9 || rectdist(q,hn,crackbox) <= 1e-9, continue, end
+            % 2026-11-30 exclusions, both rule sets, GRE and native window
+            if any(arrayfun(@(z) rectdist(p,hg,hall(z,[1 1 2 2])) <= hall(z,3) + 1e-9 || rectdist(q,hn,hall(z,[1 1 2 2])) <= hall(z,3) + 1e-9, 1:size(hall,1)))
+                nexcl(set_-'A'+1,e,1) = nexcl(set_-'A'+1,e,1) + 1; continue
+            end
+            if rectseg(p,hg,seg(1,:),seg(2,:)) <= stk_hw + 1e-9 || rectseg(q,hn,seg(1,:),seg(2,:)) <= stk_hw + 1e-9
+                nexcl(set_-'A'+1,e,2) = nexcl(set_-'A'+1,e,2) + 1; continue
+            end
+            if rectdist(p,hg,band) <= 1e-9 || rectdist(q,hn,band) <= 1e-9
+                nexcl(set_-'A'+1,e,3) = nexcl(set_-'A'+1,e,3) + 1; continue
+            end
             k = probe_id(e);
             yg = win(ds9,[i j]); yp = win(T2(:,:,:,1),nij); yf = win(T2(:,:,:,3),nij);
             C(end+1) = struct('set',set_,'end',e,'gre',[i j],'nat',nij,'mm',p,'depth',ptdist(p,rodmm), ...
+                'sig',mean(gwin([i j]),'all')/mref,'hdist',norm(p - h(1:2)), ...
                 'glit',lit(yg,probe{1}(:,k)),'pfa',fwd(yp - mean(yp),probe{2}(:,k),mfwd(1)),'full',fwd(yf - mean(yf),probe{3}(:,k),mfwd(2))); %#ok<SAGROW>
         end, end
     end
 end
 pctr = @(x) round(100*mean(x));
-bins = {'', @(d) true(size(d)); 'Near', @(d) d <= 8; 'Far', @(d) d > 8 & d <= 14; 'Out', @(d) d > 14};
+% bins: name, selector f(depth, signal fraction, distance to the target hole centre), medians reported (1/0)
+bins = {'',         @(d,s,hd) true(size(d)),     1;
+        'Near',     @(d,s,hd) d <= 8,            1;
+        'Far',      @(d,s,hd) d > 8 & d <= 14,   1;
+        'Out',      @(d,s,hd) d > 14,            1;
+        'SigLow',   @(d,s,hd) s < 0.25,          1;
+        'SigMid',   @(d,s,hd) s >= 0.25 & s < 0.5, 1;
+        'SigHigh',  @(d,s,hd) s >= 0.5,          1;
+        'HoleNear', @(d,s,hd) hd <= 10,          0;
+        'HoleFar',  @(d,s,hd) hd > 10,           0};
 for e = 1:2
-    vals = struct();
     for set_ = 'AB'
-        s = [C.set] == set_ & [C.end] == e; c = C(s); d = [c.depth];
+        s = [C.set] == set_ & [C.end] == e; c = C(s); d = [c.depth]; sg = [c.sig]; hd = [c.hdist];
         gl = [c.glit]; pa = [c.pfa]; fu = [c.full];
         assert(~isempty(c), 'rev:NoCandidates', 'No candidates for set %s, end %s. Fix: check the rules.', set_, endname{e});
         tag = ['Rule' set_ endname{e}];
-        M = put(M,['RposMedGre' tag],'%.2f',median(gl)); M = put(M,['RposMedPfa' tag],'%.2f',median(pa)); M = put(M,['RposMedFull' tag],'%.2f',median(fu));
         for b = 1:size(bins,1)
             if strcmp(bins{b,1},'Out') && set_ == 'A', continue, end
-            sel = bins{b,2}(d); nb = nnz(sel);
-            M = put(M,['RposNum' tag bins{b,1}],'%d',nb);
-            if nb == 0, w = [NaN NaN NaN]; M = [M struct('name',['RposPfaPct' tag bins{b,1}],'val','--'), struct('name',['RposFullPct' tag bins{b,1}],'val','--'), struct('name',['RposBothPct' tag bins{b,1}],'val','--')]; %#ok<AGROW>
+            sel = bins{b,2}(d,sg,hd); nb = nnz(sel); bt = [tag bins{b,1}];
+            M = put(M,['RposNum' bt],'%d',nb);
+            if nb == 0
+                for z = {'PfaPct','FullPct','BothPct'}, M = [M struct('name',['Rpos' z{1} bt],'val','--')]; end %#ok<AGROW>
             else
-                w = [pctr(pa(sel) < gl(sel)), pctr(fu(sel) < gl(sel)), pctr(pa(sel) < gl(sel) & fu(sel) < gl(sel))];
-                M = put(M,['RposPfaPct' tag bins{b,1}],'%d',w(1)); M = put(M,['RposFullPct' tag bins{b,1}],'%d',w(2)); M = put(M,['RposBothPct' tag bins{b,1}],'%d',w(3));
+                M = put(M,['RposPfaPct' bt],'%d',pctr(pa(sel) < gl(sel))); M = put(M,['RposFullPct' bt],'%d',pctr(fu(sel) < gl(sel)));
+                M = put(M,['RposBothPct' bt],'%d',pctr(pa(sel) < gl(sel) & fu(sel) < gl(sel)));
             end
-            vals.(['b' num2str(b)])(set_ == 'AB',:) = [nb w];
-        end
-    end
-    for b = 1:3   % ranges across the two rule sets (all, Near, Far)
-        v = vals.(['b' num2str(b)]); tag = [endname{e} bins{b,1}];
-        M = put(M,['RposNumMin' tag],'%d',min(v(:,1))); M = put(M,['RposNumMax' tag],'%d',max(v(:,1)));
-        nm = {'Pfa','Full','Both'};
-        for z = 1:3
-            M = put(M,['Rpos' nm{z} 'PctMin' tag],'%d',min(v(:,1+z))); M = put(M,['Rpos' nm{z} 'PctMax' tag],'%d',max(v(:,1+z)));
+            if bins{b,3}
+                nm = {'MedGre','MedPfa','MedFull','MedDiffPfa','MedDiffFull'};
+                if nb == 0
+                    for z = 1:5, M = [M struct('name',['Rpos' nm{z} bt],'val','--')]; end %#ok<AGROW>
+                else
+                    v = [median(gl(sel)) median(pa(sel)) median(fu(sel)) median(gl(sel)-pa(sel)) median(gl(sel)-fu(sel))];
+                    for z = 1:5, M = put(M,['Rpos' nm{z} bt],'%.2f',v(z)); end
+                end
+            end
         end
     end
 end
 
 % ---- 4. GRE at the 2DVSMSI ROI II positions
-rem_ = [reshape(mag(g.prf_roi(1,1)-1:g.prf_roi(1,1)+1, g.prf_roi(1,2)-1:g.prf_roi(1,2)+1),[],1); reshape(mag(g.prf_roi(4,1)-1:g.prf_roi(4,1)+1, g.prf_roi(4,2)-1:g.prf_roi(4,2)+1),[],1)];
-mref = median(rem_);
+% mref: GRE signal reference computed before section 3
 sw = false(size(mag));
 for t = 1:n_tp
     p_ = ph(:,:,t); dr = abs(diff(p_,1,1)) > pi; dc = abs(diff(p_,1,2)) > pi;
@@ -164,24 +210,27 @@ M = put(M,'GreAtTwoLitNineMin','%.0f',min(res(:,6))); M = put(M,'GreAtTwoLitNine
 M = put(M,'GreAtTwoLitEightMin','%.1f',min(res(:,7))); M = put(M,'GreAtTwoLitEightMax','%.1f',max(res(:,7)));
 
 % ---- output
-save(fullfile(outdir,'roi_position_sensitivity.mat'),'C','res','mfwd','dall','gap','pf');
+save(fullfile(outdir,'roi_position_sensitivity.mat'),'C','res','mfwd','dall','gap','pf','mref','nexcl');
 f_ = fullfile(project.results,'numbers_roi_position.tex'); fid = fopen(f_,'w');
 for tries = 1:5, if fid > 0, break; end, pause(1); fid = fopen(f_,'w'); end
 assert(fid > 0,'rev:Fopen','Cannot open numbers_roi_position.tex. Fix: close the file or wait for the sync client.');
 fprintf(fid,'%% GENERATED by code/supporting_analyses/rev_roi_position_sensitivity.m; do not edit.\n');
 fprintf(fid,'%% RoiDist<Pfa|Full|Gre><Roi>: ROI centre to rod outline on the method''s own image (mm); RoiOffset/RoiGap: ROI centre offsets (mm);\n');
-fprintf(fid,'%% Rpos*: near-rod position sensitivity, Rule<A|B><Two|Three>[Near|Far|Out] (percent of candidates with lower RMSE than GRE, literature coefficient);\n');
+fprintf(fid,'%% Rpos*: near-rod position sensitivity, Rule<A|B><Two|Three>[Near|Far|Out|SigLow|SigMid|SigHigh|HoleNear|HoleFar] (n; percent of candidates with lower RMSE than GRE,\n');
+fprintf(fid,'%%   literature coefficient; RposMed*: median RMSE and median paired difference GRE minus PFA/Full, degC); GreSigRoi*: GRE signal fraction of the archived GRE ROIs;\n');
 fprintf(fid,'%% GreAtTwo*: GRE evaluated at the PFA and Full ROI II positions (ranges over the two positions).\n');
 for i = 1:numel(M), fprintf(fid,'\\newcommand{\\n%s}{%s}\n', M(i).name, M(i).val); end
 fclose(fid);
 fprintf('wrote %s (%d macros), %d candidates\n', f_, numel(M), numel(C));
 for set_ = 'AB', for e = 1:2
-    s = [C.set] == set_ & [C.end] == e; c = C(s); d = [c.depth]; gl = [c.glit]; pa = [c.pfa]; fu = [c.full];
-    fprintf('set %s end %-5s n=%3d | PFA %3.0f%% Full %3.0f%% both %3.0f%% | Near n=%3d PFA %3.0f%% Full %3.0f%% both %3.0f%% | Far n=%3d PFA %3.0f%% Full %3.0f%% both %3.0f%% | Out n=%3d | medians GRE %.2f PFA %.2f Full %.2f\n', ...
-        set_, endname{e}, numel(c), 100*mean(pa<gl), 100*mean(fu<gl), 100*mean(pa<gl & fu<gl), ...
-        nnz(d<=8), 100*mean(pa(d<=8)<gl(d<=8)), 100*mean(fu(d<=8)<gl(d<=8)), 100*mean(pa(d<=8)<gl(d<=8) & fu(d<=8)<gl(d<=8)), ...
-        nnz(d>8 & d<=14), 100*mean(pa(d>8&d<=14)<gl(d>8&d<=14)), 100*mean(fu(d>8&d<=14)<gl(d>8&d<=14)), 100*mean(pa(d>8&d<=14)<gl(d>8&d<=14) & fu(d>8&d<=14)<gl(d>8&d<=14)), ...
-        nnz(d>14), median(gl), median(pa), median(fu));
+    s = [C.set] == set_ & [C.end] == e; c = C(s); d = [c.depth]; sg = [c.sig]; hd = [c.hdist]; gl = [c.glit]; pa = [c.pfa]; fu = [c.full];
+    fprintf('set %s end %-5s n=%3d (removed: hole %d, streak %d, band %d) | medians GRE %.2f PFA %.2f Full %.2f\n', set_, endname{e}, numel(c), ...
+        nexcl(set_-'A'+1,e,1), nexcl(set_-'A'+1,e,2), nexcl(set_-'A'+1,e,3), median(gl), median(pa), median(fu));
+    for b = 1:size(bins,1)
+        sel = bins{b,2}(d,sg,hd);
+        fprintf('   %-8s n=%3d  PFA %3.0f%%  Full %3.0f%%  med GRE-PFA %6.2f  GRE-Full %6.2f\n', bins{b,1}, nnz(sel), ...
+            100*mean(pa(sel)<gl(sel)), 100*mean(fu(sel)<gl(sel)), median(gl(sel)-pa(sel)), median(gl(sel)-fu(sel)));
+    end
 end, end
 
 function ds = gre_ds(ph, tps, oil, lam)
@@ -202,4 +251,21 @@ corners=[R1 C1;R1 C2;R2 C1;R2 C2]; dcorner=min(hypot((corners(:,1)-r)*PX(1),(cor
 if col>=C1 && col<=C2, dend=min(abs(r-R1),abs(r-R2))*PX(1); if r>R1&&r<R2, dend=0; end, else, dend=NaN; end
 if k==1||k==4, if ~isnan(dperp), d=dperp; else, d=dcorner; end
 else, cd=[dcorner dend]; cd=cd(~isnan(cd)); d=min(cd); end
+end
+function d = rectseg(c, h, a, b)
+% distance between the axis-aligned rectangle (centre c, half size h) and the segment a-b; 0 if they intersect
+lo = c - h; hi = c + h; v = b - a; t0 = 0; t1 = 1; inside = true;
+for k = 1:2   % Liang-Barsky clipping of the segment against the rectangle
+    for pq = [-v(k), a(k) - lo(k); v(k), hi(k) - a(k)]'
+        if pq(1) == 0, if pq(2) < 0, inside = false; end
+        elseif pq(1) < 0, t0 = max(t0, pq(2)/pq(1));
+        else, t1 = min(t1, pq(2)/pq(1));
+        end
+    end
+end
+if inside && t0 <= t1, d = 0; return, end
+P = [lo; lo(1) hi(2); hi(1) lo(2); hi]; dc = zeros(1,4);
+for z = 1:4, t = max(0, min(1, dot(P(z,:) - a, v)/dot(v,v))); dc(z) = norm(P(z,:) - (a + t*v)); end
+pr = @(p) hypot(max([lo(1)-p(1), p(1)-hi(1), 0]), max([lo(2)-p(2), p(2)-hi(2), 0]));
+d = min([dc pr(a) pr(b)]);
 end
