@@ -1,5 +1,5 @@
 {
-  "passed": 208,
+  "passed": 209,
   "checks": [
     {
       "check": "nine time points in probe temperatures and ROI series (ROI coordinates constant)",
@@ -964,6 +964,11 @@
       "kind": "independent"
     },
     {
+      "check": "Image geometry (native and GRE pixel size, isocentre indices, rod boxes) defined in verify_statistics.py equals the MATLAB geometry",
+      "max_absolute_difference": 0.0,
+      "kind": "consistency"
+    },
+    {
       "check": "ROI II position grid Pfa slope",
       "max_absolute_difference": 1.8318679906315083e-15,
       "kind": "independent"
@@ -1040,5 +1045,5 @@
   ],
   "scope": "Independent least-squares LOOCV, per-ROI slopes and R2, stored cluster resamples (common-slope CI and paired PFA-Full difference), B0 from the DICOM header and BA identities.",
   "independently_recomputed": 194,
-  "consistency": 14
+  "consistency": 15
 }

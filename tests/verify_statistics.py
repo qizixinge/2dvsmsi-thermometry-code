@@ -14,7 +14,8 @@ ROI II position sensitivity and the 2b back-to-back PFA precision (data/rev_2b_b
 2026-11-27: ROI neighbourhood (every ROI shifted by up to 2 voxels) recomputed by tests/nbr_check.py, an independent
 implementation of tests/NBR_SPEC.md, and compared with the NBR struct and the Nbr* macros.
 
-2026-11-30: near-rod ROI positions with the 2026-11-30 exclusions (hole marks of both registrations, probe-II-end
+2026-11-30: image geometry (pixel sizes, isocentres, rod boxes) defined here and only compared with the MATLAB copy;
+near-rod ROI positions with the 2026-11-30 exclusions (hole marks of both registrations, probe-II-end
 streak, probe-III-end damaged band; GRE and native window), GRE signal-fraction bins, the 10 mm probe-hole split and
 per-bin medians recomputed here (streak distance by dense sampling of the segment, not by the MATLAB clipping formula).
 """
@@ -468,7 +469,25 @@ put('FarGreRmseII','%.2f',rms(eg[:,0])); put('FarGreRmseIII','%.2f',rms(eg[:,1])
 # (3) ROI II position sensitivity (3x3 window shifted towards the rod end)
 with h5py.File(data/'T2MAP_and_img4i_native100.mat') as h:
     mag=np.asarray(h['img4isos']).transpose(3,2,1,0)
-geo=s['geometry']; rod=np.asarray(geo['rod_100'],float); pxm=np.asarray(geo['px_100'],float)
+# Image geometry defined here, independently of code/analysis_geometry.m (added 2026-11-30); the MATLAB copy stored in
+# statistics_results_final.mat is only compared with it (consistency check below), never used for the recomputation.
+# Native 100 grid: phase-encoding FOV 256 mm; readout FOV 256 mm x 0.54 ms readout plateau / 0.52 ms ADC duration (the ADC
+# samples 0.52 ms of the 0.54 ms plateau of the scanned Pulseq protocols); matrix 100. GRE 128 grid: pixel spacing read
+# from the GRE DICOM header (0028,0030). Isocentre index N/2+1 (1-based). Rod boxes [first row, last row, first column,
+# last column] (1-based) = the rod drawn on the native PFA/Full image and on the GRE image.
+def _dicom_str(pattern,tag):
+    raw=next(data.glob(pattern)).read_bytes(); i=raw.find(bytes(tag)+b'DS'); n=int.from_bytes(raw[i+6:i+8],'little')
+    return raw[i+8:i+8+n].decode().strip()
+GEO_PX128=np.array([float(v_) for v_ in _dicom_str('GRE_series0015_*.IMA',[0x28,0x00,0x30,0x00]).split('\\')])
+assert GEO_PX128.shape==(2,) and np.allclose(GEO_PX128,[2.,2.]),('GRE PixelSpacing from the DICOM header',GEO_PX128)
+GEO_PX100=np.array([256*0.54/0.52,256.])/100
+GEO_C100=51; GEO_C128=65
+GEO_ROD100=np.array([40.,70.,49.,52.]); GEO_ROD128=np.array([51.,91.,62.,67.])
+geo=s['geometry']
+close('Image geometry (native and GRE pixel size, isocentre indices, rod boxes) defined in verify_statistics.py equals the MATLAB geometry',
+      np.concatenate([GEO_PX100,GEO_PX128,[GEO_C100,GEO_C128],GEO_ROD100,GEO_ROD128]),
+      np.concatenate([np.ravel(geo['px_100']),np.ravel(geo['px_128']),[geo['centre_100'],geo['centre_128']],np.ravel(geo['rod_100']),np.ravel(geo['rod_128'])]).astype(float),1e-12,kind='consistency')
+rod=GEO_ROD100.copy(); pxm=GEO_PX100.copy()
 def dist_ii(rw,cl):
     R1,R2,C1,C2=rod
     dc=min(np.hypot((a-rw)*pxm[0],(b-cl)*pxm[1]) for a in (R1,R2) for b in (C1,C2))
@@ -524,7 +543,7 @@ else:
 # (rule sets A and B around both rod ends, data/probe_marks_photo.csv) and GRE at the 2DVSMSI ROI II positions.
 # Independent of rev_roi_position_sensitivity.m: own geometry, own candidate rules, own GRE/SOS signals and remote slopes.
 import csv as rp_csv
-rp_geo=s['geometry']; rp_px=np.asarray(rp_geo['px_100'],float); rp_rod100=np.asarray(rp_geo['rod_100'],float); rp_rod128=np.asarray(rp_geo['rod_128'],float)
+rp_px=GEO_PX100.copy(); rp_rod100=GEO_ROD100.copy(); rp_rod128=GEO_ROD128.copy()   # independent geometry (defined above)
 rp_pfa=legacy+[0,1]; rp_full=legacy.copy(); rp_gre=prfcoords.copy()
 def rp_half(x): return int(np.floor(x+0.5))
 def rp_roddist(c,rod,PX,k):
@@ -539,7 +558,7 @@ for nm_,cc_,rod_,PX_ in (('Pfa',rp_pfa,rp_rod100,rp_px),('Full',rp_full,rp_rod10
     for k_ in range(4):
         d_=rp_roddist(cc_[k_],rod_,PX_,k_); put('RoiDist'+nm_+RN[k_],'%.0f',d_); rp_all.append(rp_half(d_))
 put('RoiDistAllMin','%d',min(rp_all)); put('RoiDistAllMax','%d',max(rp_all))
-rp_nmm=lambda ij:(np.asarray(ij,float)-51)*rp_px; rp_gmm=lambda ij:(np.asarray(ij,float)-65)*2
+rp_nmm=lambda ij:(np.asarray(ij,float)-GEO_C100)*rp_px; rp_gmm=lambda ij:(np.asarray(ij,float)-GEO_C128)*GEO_PX128
 rp_off=[np.linalg.norm(rp_nmm(rp_pfa[k_])-rp_nmm(rp_full[k_])) for k_ in range(4)]
 rp_gap=[np.linalg.norm(rp_gmm(rp_gre[k_])-rp_nmm(cc_[k_])) for cc_ in (rp_pfa,rp_full) for k_ in range(4)]
 put('RoiOffsetPfaFull','%.1f',rp_off[0]); put('RoiGapGreMin','%.1f',min(rp_gap)); put('RoiGapGreMax','%.1f',max(rp_gap))
@@ -572,7 +591,7 @@ def rp_idx(c,b): return c[0]+1>=b[0] and c[0]-1<=b[1] and c[1]+1>=b[2] and c[1]-
 def rp_segdist(c,h):   # window rectangle to streak segment, by sampling the segment every 0.8 micrometre
     dr_=np.maximum(np.maximum((c[0]-h[0])-rp_seg[:,0],rp_seg[:,0]-(c[0]+h[0])),0.0); dc_=np.maximum(np.maximum((c[1]-h[1])-rp_seg[:,1],rp_seg[:,1]-(c[1]+h[1])),0.0)
     return float(np.min(np.hypot(dr_,dc_)))
-RP_ROD=[-28.,52.,-6.,4.]; rp_hg=np.array([3.,3.]); rp_hn=1.5*rp_px
+RP_ROD=[-28.,52.,-6.,4.]; assert np.allclose(RP_ROD,(GEO_ROD128-GEO_C128)*GEO_PX128[[0,0,1,1]]),'rod outline in mm must equal the GRE rod box'; rp_hg=np.array([3.,3.]); rp_hn=1.5*rp_px
 def rp_lit(y,T): return rms((y[5:9]-y[0])/ALIT-(T[5:9]-T[0]))
 def rp_fwd(y,T,m): return rms((y[5:9]-y[0])/m-(T[5:9]-T[0]))
 rp_mag=np.asarray(g['magmap'],float)
