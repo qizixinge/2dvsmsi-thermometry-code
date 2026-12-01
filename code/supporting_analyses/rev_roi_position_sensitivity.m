@@ -33,7 +33,7 @@
 %   Holes (stricter, both rule sets): excluded if the GRE or the native window touches or overlaps any hole mark of
 %     either registration (all hole rows of set A and set B; touch = rectangle-to-mark-centre distance <= radius).
 %     This replaces the target-hole test of rule set A and the GRE-only all-marks test of rule set B.
-%   Streak (both rule sets): a dye-filled diagonal streak beside the probe-II end (csv kind = streak; segment
+%   Streak (both rule sets): a diagonal streak of loosened gel (probably from fiber insertion) beside the probe-II end (csv kind = streak; segment
 %     (42,5)-(55,13) mm, half-width 1.5 mm, approximated by eye); excluded if the GRE or native window comes within
 %     1.5 mm of the segment.
 %   Damaged band (both rule sets): the gel in front of the probe-III end face cracked along the axis; the band of rod
