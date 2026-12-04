@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the accompanying paper."
-title: "Code and derived data for: Sub-minute T2-sensitive multispectral MR thermometry near a titanium implant using view sharing: A phantom feasibility study"
+title: "Code and derived data for: T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study"
 type: software
 authors:
   - family-names: Li
@@ -14,7 +14,7 @@ license: MIT
 repository-code: "https://github.com/qizixinge/2dvsmsi-thermometry-code"
 preferred-citation:
   type: article
-  title: "Sub-minute T2-sensitive multispectral MR thermometry near a titanium implant using view sharing: A phantom feasibility study"
+  title: "T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study"
   authors:
     - family-names: Li
       given-names: Shiao
