@@ -1,6 +1,6 @@
 % Purpose: ROI-to-rod distances on each method's own image, ROI centre offsets between methods, a rule-defined
 % near-rod ROI position sensitivity around both rod ends (two rule sets), and GRE evaluated at the 2DVSMSI ROI II
-% positions.  Writes TBME/results/numbers_roi_position.tex (macros RoiDist*, RoiOffset*, Rpos*, GreSigRoi*, GreAtTwo*) and
+% positions.  Writes output/results/numbers_roi_position.tex (macros RoiDist*, RoiOffset*, Rpos*, GreSigRoi*, GreAtTwo*) and
 % roi_position_sensitivity.mat (candidate table) to VSMSI_REV_DIR (or ./out).
 %
 % PRE-SPECIFIED on 2026-11-29, before any candidate error was computed in this script:

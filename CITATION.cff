@@ -22,5 +22,10 @@ preferred-citation:
       given-names: Fei
     - family-names: Gao
       given-names: Song
-  journal: "IEEE Transactions on Biomedical Engineering"
-  notes: "Citation placeholder: update volume, pages, year and DOI after publication."
+  year: 2026
+  url: "https://arxiv.org/abs/2612.10257"
+  identifiers:
+    - type: url
+      value: "https://arxiv.org/abs/2612.10257"
+      description: "arXiv preprint arXiv:2612.10257"
+  notes: "Preprint, arXiv:2612.10257."

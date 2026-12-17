@@ -20,7 +20,7 @@
 %   the metal (rows 46-96) because of the susceptibility artefact; that is NOT
 %   the rod.
 %
-% Writes five PNG/PDF pairs to project.figures (output/figures); the TBME tex
+% Writes five PNG/PDF pairs to project.figures (output/figures); the manuscript
 % uses the PNG files.
 
 clear; close all;

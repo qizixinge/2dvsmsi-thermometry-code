@@ -1,4 +1,4 @@
-# Probe-insertion marks and the gel crack seen in main-text Fig. 1 (TBME/figures/phantom.jpg), registered to the MR images.
+# Probe-insertion marks and the gel crack seen in main-text Fig. 1 of the manuscript (phantom photograph, not included here), registered to the MR images.
 # Coordinates: physical centred MR coordinates in mm (row = readout, increasing downwards on the displayed images;
 # column = phase encoding, increasing to the right), the frame of analysis_geometry.m (GRE: (index-65)*2 mm).
 # set A: registration of 2026-11-29 (Claude review, round F): rod end faces (photo x 785/1304 px = 80 mm) and axis;

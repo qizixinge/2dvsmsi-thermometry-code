@@ -2,7 +2,7 @@
 
 Code and derived data that reproduce the numbers and figures of
 
-> S. Li, F. Wang, S. Gao, "T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study," *IEEE Transactions on Biomedical Engineering* (citation placeholder: volume, pages, year and DOI to be added after publication).
+> S. Li, F. Wang, S. Gao, "T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study," preprint, arXiv:2612.10257, 2026 (https://arxiv.org/abs/2612.10257).
 
 The study is a phantom proof of concept: one agar phantom with one titanium rod and one continuous cooling series, nine time points. Apparent-T2 maps from partial-Fourier (PFA, POCS) and fully sampled two-dimensional view-shared multispectral imaging (2DVSMSI) are calibrated against fluoroptic probe temperatures and compared with gradient-echo (GRE) proton-resonance-frequency (PRF) thermometry. Calibration and leave-one-out cross-validation (LOOCV) are within the same series; they are not independent external validation.
 
@@ -18,6 +18,7 @@ The raw Siemens k-space files (`meas_MID*.dat`, about 1.5 GB) are **not** in thi
 | Image panels of Fig. 3 and Fig. S5 (`paper_figure.m`) | no |
 | GRE supporting analyses (`rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m`) | no |
 | ROI position sensitivity (`rev_roi_position_sensitivity.m`) | no |
+| Paired bootstrap tests (`paired_bootstrap_tests.m`) | no |
 | Probe temperatures from the fluoroptic log (`build_probe_temperatures.m`) | no |
 | Python verification (`tests/verify_statistics.py`) and MATLAB POCS tests | no |
 | GRE phase import (`reconstruct_all.m`, Part B) | no (uses the de-identified DICOM files in `data/`) |
@@ -41,6 +42,7 @@ run code/statistics_analysis_final.m                            % figures, stati
 run code/supporting_analyses/rev_gre_timepoint_residual.m       % numbers_gre_residual.tex
 run code/supporting_analyses/rev_gre_calibration_sensitivity.m  % numbers_gre_sensitivity.tex
 run code/supporting_analyses/rev_roi_position_sensitivity.m     % numbers_roi_position.tex (needs statistics_results_final.mat)
+run code/supporting_analyses/paired_bootstrap_tests.m           % paired_tests_results.txt, numbers_paired_tests.tex (needs statistics_results_final.mat)
 run code/paper_figure.m                                         % Fig. 3 and Fig. S5 panels
 ```
 
@@ -58,11 +60,11 @@ MATLAB tests: `runtests('tests')`.
 
 ### Output convention
 
-The code never overwrites `results/`. Regenerated files go to `output/` (git-ignored): `output/figures/`, `output/results/` and `output/supporting/`. `results/` holds the reference outputs of the paper (`numbers*.tex`, `statistics_results_final.txt/.mat`, `gre_*.mat`, `statistics_independent_verification.json`); compare your `output/results/` with it. `VSMSI_OUTPUT_DIR` moves the output folder. The GRE supporting scripts and `verify_statistics.py` read `statistics_results_final.mat` from `output/results/`, so run `statistics_analysis_final.m` first.
+The code never overwrites `results/`. Regenerated files go to `output/` (git-ignored): `output/figures/`, `output/results/` and `output/supporting/`. `results/` holds the reference outputs of the paper (`numbers*.tex`, `statistics_results_final.txt/.mat`, `paired_tests_results.txt`, `gre_*.mat`, `statistics_independent_verification.json`); compare your `output/results/` with it. `VSMSI_OUTPUT_DIR` moves the output folder. The GRE supporting scripts and `verify_statistics.py` read `statistics_results_final.mat` from `output/results/`, so run `statistics_analysis_final.m` first.
 
 ## Reproducing the paper
 
-Every result number in the paper is a LaTeX macro written by the code (`numbers.tex`, which includes `numbers_snr.tex`, `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` and `numbers_roi_position.tex`).
+Every result number in the paper is a LaTeX macro written by the code (`numbers.tex`, which includes `numbers_snr.tex`, `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` and `numbers_roi_position.tex`), plus `numbers_paired_tests.tex`, which is read separately.
 
 | Paper item | Produced by | Output |
 |---|---|---|
@@ -74,6 +76,7 @@ Every result number in the paper is a LaTeX macro written by the code (`numbers.
 | Table 1, supplementary tables, statistics in the text | `statistics_analysis_final.m` | `output/results/statistics_results_final.txt`, `numbers.tex` |
 | GRE time-point residual, GRE sensitivity | `rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m` | `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` |
 | ROI-to-rod distances, ROI offsets, near-rod ROI position sensitivity, GRE at the 2DVSMSI ROI II positions | `rev_roi_position_sensitivity.m` (photo marks and crack: `data/probe_marks_photo.csv`) | `numbers_roi_position.tex` |
+| Paired tests: PFA minus Full common coefficient, MIP minus SOS between-ROI slope CV (P values, 95% intervals, simulated rejection rates) | `paired_bootstrap_tests.m` (specification: `tests/PAIRED_TESTS_SPEC.md`) | `paired_tests_results.txt`, `numbers_paired_tests.tex` |
 | SNR (pseudo-replica) | `rev_pseudoreplica.m`, `rev_pseudoreplica_analysis.m`, `rev_write_dependence_summary.m` (raw data needed) | `numbers_snr.tex`, `data/noise_dependence_summary.mat` |
 | Single-measurement PFA precision (2b blocks) | `rev_2b_precision.m` (raw data needed), then `statistics_analysis_final.m` | `data/rev_2b_blocks.mat`, `numbers.tex` |
 | Readout field of view (265.8 mm) | `rev_readout_fov.m` (bundled Pulseq; scanned `.seq` files in `sequence/`) | console output, `output/supporting/readout_fov.mat` |
@@ -86,11 +89,11 @@ Analysis conventions in brief: nine time points; calibration and LOOCV use all n
 | Path | Content |
 |---|---|
 | `code/` | Reconstruction (`reconstruct_all.m`, `MAP.m`, `dataprocessing.m`, `dataSOS.m`, `pocsnew.m`, `RDNLS.m`), probe temperatures (`build_probe_temperatures.m`), PRF (`PRFreconnew.m`, `gre_params.m`), calibration (`tempfitT2old.m`), `analysis_geometry.m`, `statistics_analysis_final.m`, `paper_figure.m`, `project_paths.m` (single place for all paths) |
-| `code/supporting_analyses/` | Scripts that produce reported numbers: GRE residual and sensitivity, pseudo-replica SNR, reconstruction check, readout FOV |
+| `code/supporting_analyses/` | Scripts that produce reported numbers: GRE residual and sensitivity, paired bootstrap tests, pseudo-replica SNR, reconstruction check, readout FOV |
 | `sequence/` | Pulseq writers of the two 2DVSMSI protocols (`writemy4TE1b_100_SHARE_full.m`, `write4TE1b_100_SHARE_pocs.m`) and the two scanned `.seq` files (`writemy4TE1b_100_SHARE_full.seq`, `writemy4TE1b_100_SHARE_pocs06.seq`) |
 | `data/` | Derived inputs and GRE DICOM files (see below) |
 | `results/` | Reference outputs of the paper |
-| `tests/` | `verify_statistics.py`, MATLAB POCS tests, `requirements.txt` |
+| `tests/` | `verify_statistics.py`, MATLAB POCS tests, `requirements.txt`, `PAIRED_TESTS_SPEC.md` (specification of the paired tests) |
 | `third_party/` | `mapVBVD/` (MIT), `pocs/` (BSD 2-clause original and a notice on the modified `pocsnew.m`) and `pulseq/` (MIT; the `+mr` package of the Pulseq MATLAB toolbox) |
 
 ## Data
