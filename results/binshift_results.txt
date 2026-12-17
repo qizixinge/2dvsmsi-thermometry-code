@@ -9,6 +9,7 @@ expected |midpoint slope| = 1000/(Hz per pixel) = 0.5200 px/kHz
 readout pixel size (analysis_geometry px_100(1)): 2.6585 mm
 largest |bin offset| 5.4 kHz (bin 9) -> shift 2.808 px = 7.465 mm
 per-bin shift used for the correction, px (s = +1): [-0.468 -1.404 -2.34 2.34 1.404 0.468 -0.936 -1.872 -2.808 1.872 0 0.936]
+centre echoes of the bin images: echo e of imagemag(:,:,:,e) takes its k-space centre from train echo ctrech(e) = [1 2 3 4] (binshift_dataSOS.m), TE = ctrech(e) x tesp, tesp = 8 ms (writemy4TE1b_100_SHARE_full.m, write4TE1b_100_SHARE_pocs.m) -> TE [8 16 24 32] ms; the sign test uses echo 1 (8 ms), the raw-data-only sensitivity echo 2 (16 ms); the T2 fit uses [16 24 32] ms
 
 == Step 1: sign test (data/binshift_bins_echo1.mat, uncorrected, first centre echo) ==
 window columns 37-64; upper half rows 25-54, lower half rows 56-85; threshold 3 x max of the 10-pixel border; weight magnitude^2; >= 5 pixels per half-window
@@ -32,6 +33,7 @@ slope tp 6 Full k -0.461548266 kp -0.005291894 bins 5
 slope tp 7 Full k -0.461573681 kp -0.004858968 bins 6
 slope tp 8 Full k -0.464792493 kp -0.003435627 bins 6
 slope tp 9 Full k -0.465219169 kp +0.002360296 bins 6
+bins used per fitted file: smallest 4, largest 6; bins satisfying |f| >= 1.8 kHz: 9
 files fitted 18 of 18; mean k -0.461110448, SD 0.003221539, 95% t interval [-0.462712482, -0.459508414]
 rule 1 (>= 8 of 9 per variant with the common sign -1): PFA 9/9, Full 9/9 -> yes
 rule 2 (0.26 <= |mean k| <= 0.78 and interval excludes 0): |mean k| = 0.4611 -> yes
@@ -49,6 +51,7 @@ data/T2MAP_and_img4i_native100_binshift.mat (raw data not available in this run)
 == Step 3: statistics (unchanged code/statistics_analysis_final.m, temporary copies, outputs redirected) ==
 regression: run on the tracked maps vs the tracked numbers.tex: 0 of 515 macros differ; file text identical: yes
 corrected maps: 291 of 512 non-timing macros of numbers.tex change
+regression: unchanged paired_bootstrap_tests.m run on the tracked maps (same archived draws and seeds) vs the tracked numbers_paired_tests.tex: identical yes; vs paired_tests_results.txt: identical yes
 tracked results, figures and data/ map files unchanged by the run (SHA-256 before = after): yes
 
 == Step 4: uncorrected (tracked numbers.tex of the paper) vs corrected (temporary run on the corrected maps) ==
@@ -93,6 +96,56 @@ nBsDemHiPfa                nDemHiPfa                1.32       1.29       -0.03
 nBsDemFull                 nDemFull                 0.70       0.70       +0.00
 nBsDemLoFull               nDemLoFull               0.33       0.33       +0.00
 nBsDemHiFull               nDemHiFull               1.05       1.04       -0.01
+nBsNbrSosLtMipPfa          nNbrSosLtMipPfa          96         95         -1
+nBsNbrSosLtMipFull         nNbrSosLtMipFull         91         96         +5
+nBsNbrRmsMedPfaSos         nNbrRmsMedPfaSos         0.68       0.69       +0.01
+nBsNbrRmsMedFullSos        nNbrRmsMedFullSos        0.75       0.71       -0.04
+nBsNbrCvMedPfaSos          nNbrCvMedPfaSos          12.5       12.3       -0.2
+nBsNbrCvMedFullSos         nNbrCvMedFullSos         11.3       11.3       +0.0
+nBsNbrCvMedPfaMip          nNbrCvMedPfaMip          31.8       20.6       -11.2
+nBsNbrCvMedFullMip         nNbrCvMedFullMip         23.7       22.0       -1.7
+nBsRmseMinSos              nRmseMinSos              0.37       0.37       +0.00
+nBsRmseMaxSos              nRmseMaxSos              0.99       0.92       -0.07
+nBsRmseMinMip              nRmseMinMip              0.43       0.43       +0.00
+nBsRmseMaxMip              nRmseMaxMip              1.15       0.77       -0.38
+nBsRmsePfaSosII            nRmsePfaSosII            0.45       0.42       -0.03
+nBsRmsePfaSosIII           nRmsePfaSosIII           0.79       0.78       -0.01
+nBsRmseFullSosII           nRmseFullSosII           0.99       0.92       -0.07
+nBsRmseFullSosIII          nRmseFullSosIII          0.69       0.64       -0.05
+nBsFarRmsePfaFwdII         nFarRmsePfaFwdII         0.86       0.87       +0.01
+nBsFarRmsePfaFwdIII        nFarRmsePfaFwdIII        0.63       0.58       -0.05
+nBsFarRmseFullFwdII        nFarRmseFullFwdII        0.94       0.89       -0.05
+nBsFarRmseFullFwdIII       nFarRmseFullFwdIII       0.84       0.75       -0.09
+nBsSdFitSosMin             nSdFitSosMin             0.29       0.30       +0.01
+nBsSdFitSosMax             nSdFitSosMax             0.71       0.66       -0.05
+nBsPairDiff                nPairDiff                0.063      0.068      +0.005
+nBsPairDiffLo              nPairDiffLo              -0.022     -0.010     +0.012
+nBsPairDiffHi              nPairDiffHi              0.144      0.144      +0.000
+nBsTestPairPrel            nTestPairPrel            =0.13      =0.079     
+nBsTestCvDiffPFA           nTestCvDiffPFA           26.1       14.7       -11.4
+nBsTestCvDiffLoPFA         nTestCvDiffLoPFA         13.5       7.9        -5.6
+nBsTestCvDiffHiPFA         nTestCvDiffHiPFA         36.1       25.0       -11.1
+nBsTestCvPrelPFA           nTestCvPrelPFA           <0.001     =0.006     
+nBsTestCvDiffFull          nTestCvDiffFull          14.4       15.6       +1.2
+nBsTestCvDiffLoFull        nTestCvDiffLoFull        2.1        3.4        +1.3
+nBsTestCvDiffHiFull        nTestCvDiffHiFull        29.1       30.1       +1.0
+nBsTestCvPrelFull          nTestCvPrelFull          =0.031     =0.022     
+paired-test P values at full precision, P = min(1, 2 min((n<=0 + 1)/(B+1), (n>=0 + 1)/(B+1))) from the counts in paired_tests_results.txt:
+  T1 PFA-SOS                               uncorrected P = 0.12749363 (B 20000; 1274 <= 0, 18726 >= 0)   corrected P = 0.07879606 (B 20000; 787 <= 0, 19213 >= 0)
+  T2 PFA                                   uncorrected P = 0.00010000 (B 20000; 0 <= 0, 20000 >= 0)   corrected P = 0.00609970 (B 20000; 60 <= 0, 19940 >= 0)
+  T2 Full                                  uncorrected P = 0.03079846 (B 20000; 307 <= 0, 19693 >= 0)   corrected P = 0.02179891 (B 20000; 217 <= 0, 19783 >= 0)
+  corrected PFA MIP-minus-SOS CV test significant at 0.05: yes
+notes on inputs:
+  Far* (far-to-near calibration): ROI means of the corrected 2DVSMSI maps, unchanged GRE phase and probe temperatures -> corrected, exported.
+  Prec*/BlockOne* (repeated PFA scans, data/rev_2b_blocks.mat from rev_2b_precision.m): those scans were NOT reconstructed with the
+    correction (only the conversion slope changes), so they are not exported; e.g. PrecSd 0.31 -> 0.31 in the corrected run.
+analyses NOT recomputed by this script (their macro files are not regenerated):
+  numbers_snr.tex      rev_pseudoreplica.m / rev_pseudoreplica_analysis.m / rev_write_dependence_summary.m: pseudo-replicas reconstructed
+                       from raw data with the uncorrected pipeline and the tracked maps -> depends on the 2DVSMSI reconstruction, not corrected.
+  numbers_roi_position.tex  rev_roi_position_sensitivity.m: reads data/T2MAP_and_img4i_native100.mat (T2MAPsos) and FAR -> depends on the maps, not corrected.
+  numbers_gre_residual.tex  rev_gre_timepoint_residual.m: GRE phase and the GRE coefficients ALPHA_PAPER only -> no 2DVSMSI input.
+  numbers_gre_sensitivity.tex  rev_gre_calibration_sensitivity.m: GRE phase, ROIs and probe temperatures only -> no 2DVSMSI input.
+  check: GRE coefficients AlphaGreI-IV identical in the corrected run: yes
 per-ROI SOS values at full precision (uncorrected -> corrected, change):
   PfaSos  ROI I   slope 0.41487 -> 0.42240 (+0.00753) ms/degC;  LOOCV RMSE 0.6822 -> 0.6473 (-0.0349) degC
   PfaSos  ROI II  slope 0.41482 -> 0.42283 (+0.00801) ms/degC;  LOOCV RMSE 0.4531 -> 0.4171 (-0.0360) degC
@@ -114,6 +167,10 @@ nBsSignNumFitted = 18  <- step 1: files fitted
 nBsSignNumSame = 18  <- step 1: files with k of the common sign (PFA + Full)
 nBsSignCtrl = 0.023  <- step 1: mean |kp| of the column (control) slopes, px/kHz
 nBsSignFminKhz = 1.8  <- step 1: smallest |f| of the bins used, kHz
+nBsSignBinsMin = 4  <- step 1: smallest number of bins used in a per-file fit
+nBsSignBinsMax = 6  <- step 1: largest number of bins used in a per-file fit
+nBsSignNumEligible = 9  <- step 1: number of bins satisfying |f| >= SignFminKhz
+nBsSignEchoMs = 8  <- settings: TE of the centre echo used by the sign test, ms (ctrech(1) x tesp)
 nBsSignS = +1  <- step 1: correction sign s applied in steps 2-4
 nBsBwPx = 1923  <- settings: readout bandwidth per pixel, Hz
 nBsPxMm = 2.66  <- settings: readout pixel size, mm
@@ -160,6 +217,40 @@ nBsDemHiPfa = 1.29  <- corrected \nDemHiPfa (step 4 table)
 nBsDemFull = 0.70  <- corrected \nDemFull (step 4 table)
 nBsDemLoFull = 0.33  <- corrected \nDemLoFull (step 4 table)
 nBsDemHiFull = 1.04  <- corrected \nDemHiFull (step 4 table)
+nBsNbrSosLtMipPfa = 95  <- corrected \nNbrSosLtMipPfa (step 4 table)
+nBsNbrSosLtMipFull = 96  <- corrected \nNbrSosLtMipFull (step 4 table)
+nBsNbrRmsMedPfaSos = 0.69  <- corrected \nNbrRmsMedPfaSos (step 4 table)
+nBsNbrRmsMedFullSos = 0.71  <- corrected \nNbrRmsMedFullSos (step 4 table)
+nBsNbrCvMedPfaSos = 12.3  <- corrected \nNbrCvMedPfaSos (step 4 table)
+nBsNbrCvMedFullSos = 11.3  <- corrected \nNbrCvMedFullSos (step 4 table)
+nBsNbrCvMedPfaMip = 20.6  <- corrected \nNbrCvMedPfaMip (step 4 table)
+nBsNbrCvMedFullMip = 22.0  <- corrected \nNbrCvMedFullMip (step 4 table)
+nBsRmseMinSos = 0.37  <- corrected \nRmseMinSos (step 4 table)
+nBsRmseMaxSos = 0.92  <- corrected \nRmseMaxSos (step 4 table)
+nBsRmseMinMip = 0.43  <- corrected \nRmseMinMip (step 4 table)
+nBsRmseMaxMip = 0.77  <- corrected \nRmseMaxMip (step 4 table)
+nBsRmsePfaSosII = 0.42  <- corrected \nRmsePfaSosII (step 4 table)
+nBsRmsePfaSosIII = 0.78  <- corrected \nRmsePfaSosIII (step 4 table)
+nBsRmseFullSosII = 0.92  <- corrected \nRmseFullSosII (step 4 table)
+nBsRmseFullSosIII = 0.64  <- corrected \nRmseFullSosIII (step 4 table)
+nBsFarRmsePfaFwdII = 0.87  <- corrected \nFarRmsePfaFwdII (step 4 table)
+nBsFarRmsePfaFwdIII = 0.58  <- corrected \nFarRmsePfaFwdIII (step 4 table)
+nBsFarRmseFullFwdII = 0.89  <- corrected \nFarRmseFullFwdII (step 4 table)
+nBsFarRmseFullFwdIII = 0.75  <- corrected \nFarRmseFullFwdIII (step 4 table)
+nBsSdFitSosMin = 0.30  <- corrected \nSdFitSosMin (step 4 table)
+nBsSdFitSosMax = 0.66  <- corrected \nSdFitSosMax (step 4 table)
+nBsPairDiff = 0.068  <- corrected \nPairDiff (step 4 table)
+nBsPairDiffLo = -0.010  <- corrected \nPairDiffLo (step 4 table)
+nBsPairDiffHi = 0.144  <- corrected \nPairDiffHi (step 4 table)
+nBsTestPairPrel = =0.079  <- corrected \nTestPairPrel (step 4 table, paired tests)
+nBsTestCvDiffPFA = 14.7  <- corrected \nTestCvDiffPFA (step 4 table, paired tests)
+nBsTestCvDiffLoPFA = 7.9  <- corrected \nTestCvDiffLoPFA (step 4 table, paired tests)
+nBsTestCvDiffHiPFA = 25.0  <- corrected \nTestCvDiffHiPFA (step 4 table, paired tests)
+nBsTestCvPrelPFA = =0.006  <- corrected \nTestCvPrelPFA (step 4 table, paired tests)
+nBsTestCvDiffFull = 15.6  <- corrected \nTestCvDiffFull (step 4 table, paired tests)
+nBsTestCvDiffLoFull = 3.4  <- corrected \nTestCvDiffLoFull (step 4 table, paired tests)
+nBsTestCvDiffHiFull = 30.1  <- corrected \nTestCvDiffHiFull (step 4 table, paired tests)
+nBsTestCvPrelFull = =0.022  <- corrected \nTestCvPrelFull (step 4 table, paired tests)
 nBsSlopeChangeMaxPfa = 0.008  <- step 4: largest |change| of a per-ROI PfaSos slope, ms/degC (full precision)
 nBsSlopeChangeRoiPfa = II  <- step 4: ROI of that slope change (PfaSos)
 nBsRmseChangeMaxPfa = 0.04  <- step 4: largest |change| of a per-ROI PfaSos LOOCV RMSE, degC (full precision)
@@ -170,13 +261,15 @@ nBsRmseChangeMaxFull = 0.06  <- step 4: largest |change| of a per-ROI FullSos LO
 nBsRmseChangeRoiFull = II  <- step 4: ROI of that RMSE change (FullSos)
 
 == Run (lines below depend on the run: date, raw or derived branch, timings, paths) ==
-run: 2026-12-17 16:58, MATLAB 9.14.0.2206163 (R2023a)
+run: 2026-12-17 19:24, MATLAB 9.14.0.2206163 (R2023a)
 step 2 branch: DERIVED FILE. Raw data not available: 18 of 18 .dat files missing in data (first missing: meas_MID00570_FID02828_pulseq.dat).
   To reconstruct from raw data, place the 18 .dat files listed in this script (also in code/reconstruct_all.m) in data or set the environment variable VSMSI_RAW_DIR to their folder.
-step 3 statistics run times: tracked maps 170 s, corrected maps 139 s (temporary folders tpa9f43ea5_eb79_492c_ad3e_d0eacf56302f_binshift_uncorrected, tpe602f980_6175_4548_8b0d_a783fd462b96_binshift_corrected in tempdir)
-hash check covered 15 files: results
+step 3 paired-test run times (paired_bootstrap_tests.m, including its simulations): tracked maps 11 s, corrected maps 16 s
+step 3 statistics run times: tracked maps 173 s, corrected maps 169 s (temporary folders tpfbc4c6cd_cf1c_4846_a148_0752d05e299c_binshift_uncorrected, tp06353ede_a330_4b22_b869_ed2dfdcc1f4c_binshift_corrected in tempdir)
+hash check covered 17 files: results
 sha256 6d7ab669aab773a75044631320dd7e948fea23c792c08df8e11e0eb5f10795d2 results/numbers.tex (same after the run: yes)
+sha256 07c3c15f27512907569af414dcea9e22eda50cd0d61c3db4bfa2859f1e95c95e results/numbers_paired_tests.tex (same after the run: yes)
 sha256 62a9fac4e891deeb0d1126b6c63d208be0acf649c12842de532e333ae5ffc619 data/T2MAP_and_img4i_native100.mat (same after the run: yes)
-total run time: 322 s
+total run time: 379 s
 derived file size: data/binshift_bins_echo1.mat 7.27 MB
 derived file size: data/T2MAP_and_img4i_native100_binshift.mat 2.89 MB

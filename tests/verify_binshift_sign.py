@@ -212,7 +212,16 @@ expect = {
     'nBsSignSlope': f'{R["mean"]:.3f}', 'nBsSignSlopeLo': f'{R["lo"]:.3f}', 'nBsSignSlopeHi': f'{R["hi"]:.3f}',
     'nBsSignNumFiles': f'{R["k"].size}', 'nBsSignNumFitted': f'{R["n"]}', 'nBsSignNumSame': f'{sum(R["same"])}',
     'nBsSignCtrl': f'{R["kp_abs"]:.3f}', 'nBsSignFminKhz': f'{F_MIN_KHZ:.1f}',
+    'nBsSignBinsMin': f'{int(R["used"][~np.isnan(R["k"])].min())}',
+    'nBsSignBinsMax': f'{int(R["used"][~np.isnan(R["k"])].max())}',
+    'nBsSignNumEligible': f'{int(np.sum(np.abs(f_khz) >= F_MIN_KHZ - 1e-9))}',
 }
+writer = base / 'sequence' / 'writemy4TE1b_100_SHARE_full.m'
+tesp = re.search(r'^\s*tesp\s*=\s*([0-9.eE+-]+)\s*;', writer.read_text(encoding='utf-8', errors='replace'), re.M) if writer.is_file() else None
+if tesp:
+    expect['nBsSignEchoMs'] = f'{1 * float(tesp.group(1)) * 1000:g}'   # centre echo 1 = train echo 1, TE = 1 x tesp
+else:
+    fail('echo spacing tesp not found in sequence/writemy4TE1b_100_SHARE_full.m. Fix: run from a complete checkout.')
 if R['determined']:
     expect['nBsSignS'] = f'{R["s"]:+d}'
 if bw:

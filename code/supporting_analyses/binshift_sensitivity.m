@@ -13,6 +13,9 @@
 %   Step 3  runs the unchanged code/statistics_analysis_final.m on the tracked maps and on the corrected maps, each in a
 %           temporary copy with all outputs redirected (binshift_run_statistics); the run on the tracked maps must
 %           reproduce results/numbers.tex, and the reference results and the map files must keep their SHA-256;
+%           the unchanged paired cluster-bootstrap tests (paired_bootstrap_tests.m) are then run in the same temporary
+%           copies; the run on the tracked maps must reproduce the tracked numbers_paired_tests.tex and
+%           paired_tests_results.txt (added 2026-12-17 after review, with more corrected macros in step 4);
 %   Step 4  writes output/results/binshift_results.txt (settings, per-file slopes, decision, uncorrected vs corrected
 %           table, regression checks) and output/results/numbers_binshift.tex (\nBs... macros) (project.results);
 %           reference copies are in results/.
@@ -30,6 +33,8 @@ outdir = project.results;                                     % output/results (
 if ~isfolder(outdir), mkdir(outdir); end
 refdir = project.reference;                                   % results/: reference (uncorrected) statistics of the paper
 watch_dirs = {refdir};
+paired_ref = refdir;                                          % reference output of the paired tests (results/)
+PAIRED_SCRIPT = 'paired_bootstrap_tests.m';                   % unchanged paired cluster-bootstrap tests
 OUT_TXT = fullfile(outdir,'binshift_results.txt');
 OUT_TEX = fullfile(outdir,'numbers_binshift.tex');
 SCRIPT_NAME = 'code/supporting_analyses/binshift_sensitivity.m';
@@ -59,7 +64,8 @@ theory = 1000/P.bw_px_hz;                                     % expected |slope|
 shift_max_px = fmax/P.bw_px_hz;  shift_max_mm = shift_max_px*px_mm;
 raw_names = [files_pfa files_full];
 raw_ok = cellfun(@(f) isfile(fullfile(project.raw,f)), raw_names);
-hash0 = hash_list(watch_dirs, {TRACKED_MAPS, BINS_FILE, MAPS_FILE});
+PAIRED_FILES = {fullfile(paired_ref,'numbers_paired_tests.tex'), fullfile(paired_ref,'paired_tests_results.txt')};
+hash0 = hash_list(watch_dirs, [{TRACKED_MAPS, BINS_FILE, MAPS_FILE}, PAIRED_FILES]);
 written = {};                                                 % derived files written in this run
 
 L{end+1} = 'Bin-shift sensitivity analysis (specification: see the header of the script)';
@@ -73,6 +79,10 @@ L{end+1} = sprintf('expected |midpoint slope| = 1000/(Hz per pixel) = %.4f px/kH
 L{end+1} = sprintf('readout pixel size (analysis_geometry px_100(1)): %.4f mm', px_mm);
 L{end+1} = sprintf('largest |bin offset| %.1f kHz (bin %d) -> shift %.3f px = %.3f mm', fmax/1000, jmax, shift_max_px, shift_max_mm);
 L{end+1} = sprintf('per-bin shift used for the correction, px (s = +1): %s', mat2str(P.freq_hz/P.bw_px_hz, 4));
+L{end+1} = sprintf(['centre echoes of the bin images: echo e of imagemag(:,:,:,e) takes its k-space centre from train echo ctrech(e) = %s ' ...
+    '(binshift_dataSOS.m), TE = ctrech(e) x tesp, tesp = %g ms (%s) -> TE %s ms; the sign test uses echo 1 (%g ms), the raw-data-only ' ...
+    'sensitivity echo 2 (%g ms); the T2 fit uses %s ms'], mat2str(P.ctrech), P.tesp_s*1e3, strjoin(P.tesp_checked,', '), ...
+    mat2str(P.centre_echo_ms), P.centre_echo_ms(1), P.centre_echo_ms(2), mat2str(P.centre_echo_ms(2:4)));
 
 %% ---- step 1: sign test ------------------------------------------------------------------------------------
 recon0 = [];
@@ -95,6 +105,7 @@ if ~isfile(BINS_FILE)
     clear bins freq_hz dims echo_ms note
 end
 SB = load(BINS_FILE);
+assert(SB.echo_ms == P.centre_echo_ms(1),'binshift:Echo','%s says echo %g ms, binshift_params gives %g ms for centre echo 1. Fix: check the echo spacing.',BINS_FILE,SB.echo_ms,P.centre_echo_ms(1));
 assert(isequal(size(SB.bins),[100 100 12 NUM 2]) && isequal(SB.freq_hz,P.freq_hz), 'binshift:BinsFile', ...
     '%s does not hold 100x100x12x9x2 bin images with the frequencies of binshift_params. Fix: delete it and rerun with raw data.', BINS_FILE);
 G   = binshift_sign_test(SB.bins, P.freq_hz);
@@ -115,6 +126,8 @@ for v = 1:2
         L{end+1} = sprintf('slope tp %d %-4s k %+.9f kp %+.9f bins %d', t, vn{v}, G.K(t,v), G.KP(t,v), G.NB(t,v)); %#ok<SAGROW>
     end
 end
+nb_fit = G.NB(~isnan(G.K));  n_elig = nnz(abs(G.f_khz) >= c.fmin_khz - 1e-9);
+L{end+1} = sprintf('bins used per fitted file: smallest %d, largest %d; bins satisfying |f| >= %.1f kHz: %d', min(nb_fit), max(nb_fit), c.fmin_khz, n_elig);
 L{end+1} = sprintf('files fitted %d of %d; mean k %+.9f, SD %.9f, 95%% t interval [%+.9f, %+.9f]', G.n, numel(G.K), G.mean, G.sd, G.ci(1), G.ci(2));
 L{end+1} = sprintf('rule 1 (>= %d of 9 per variant with the common sign %+d): PFA %d/9, Full %d/9 -> %s', c.nsame, G.sign, G.nsame(1), G.nsame(2), yesno(G.rule1));
 L{end+1} = sprintf('rule 2 (%.2f <= |mean k| <= %.2f and interval excludes 0): |mean k| = %.4f -> %s', c.kmin, c.kmax, abs(G.mean), yesno(G.rule2));
@@ -216,8 +229,10 @@ else
 end
 
 %% ---- step 3: statistics in temporary copies ---------------------------------------------------------------
-st0 = binshift_run_statistics(project, TRACKED_MAPS, 'uncorrected');
-stS = binshift_run_statistics(project, maps_for_stats, 'corrected');
+st0 = binshift_run_statistics(project, TRACKED_MAPS, 'uncorrected', PAIRED_SCRIPT);
+stS = binshift_run_statistics(project, maps_for_stats, 'corrected', PAIRED_SCRIPT);
+RUN{end+1} = sprintf('step 3 paired-test run times (%s, including its simulations): tracked maps %.0f s, corrected maps %.0f s', PAIRED_SCRIPT, st0.paired_seconds, stS.paired_seconds);
+same_paired = cellfun(@(a,b) strcmp(strrep(fileread(a),char(13),''), strrep(fileread(b),char(13),'')), {st0.paired_tex, st0.paired_txt}, PAIRED_FILES);
 [~, w0] = fileparts(st0.work);  [~, w1] = fileparts(stS.work);
 RUN{end+1} = sprintf('step 3 statistics run times: tracked maps %.0f s, corrected maps %.0f s (temporary folders %s, %s in tempdir)', st0.seconds, stS.seconds, w0, w1);
 Mref = binshift_read_macros(fullfile(refdir,'numbers.tex'));
@@ -226,7 +241,7 @@ MS = binshift_read_macros(stS.numbers);
 kr = keys(Mref);
 ndiff0 = sum(cellfun(@(k) ~isKey(M0,k) || ~strcmp(M0(k),Mref(k)), kr)) + sum(~isKey(Mref,keys(M0)));
 same_text = strcmp(strrep(fileread(st0.numbers),char(13),''), strrep(fileread(fullfile(refdir,'numbers.tex')),char(13),''));
-hash1 = hash_list(watch_dirs, {TRACKED_MAPS, BINS_FILE, MAPS_FILE});
+hash1 = hash_list(watch_dirs, [{TRACKED_MAPS, BINS_FILE, MAPS_FILE}, PAIRED_FILES]);
 [hash_ok, hash_msg] = compare_hashes(hash0, hash1, written, project.root);
 L{end+1} = '';
 L{end+1} = '== Step 3: statistics (unchanged code/statistics_analysis_final.m, temporary copies, outputs redirected) ==';
@@ -238,13 +253,15 @@ for i = 1:numel(kr)
     if ~isKey(MS,kr{i}) || ~strcmp(MS(kr{i}),Mref(kr{i})), nchg = nchg + 1; end
 end
 L{end+1} = sprintf('corrected maps: %d of %d non-timing macros of numbers.tex change', nchg, nnt);
+L{end+1} = sprintf('regression: unchanged %s run on the tracked maps (same archived draws and seeds) vs the tracked numbers_paired_tests.tex: identical %s; vs paired_tests_results.txt: identical %s', ...
+    PAIRED_SCRIPT, yesno(same_paired(1)), yesno(same_paired(2)));
 L{end+1} = sprintf('tracked results, figures and data/ map files unchanged by the run (SHA-256 before = after): %s', yesno(hash_ok));
 RUN{end+1} = sprintf('hash check covered %d files: %s', numel(hash0), strjoin(cellfun(@(d) rel(d, project.root), watch_dirs, 'UniformOutput', false),', '));
 RUN = [RUN, hash_msg];
-if ndiff0 ~= 0 || ~hash_ok
+if ndiff0 ~= 0 || ~hash_ok || ~all(same_paired)
     write_lines(OUT_TXT, [L, {''}, RUN]);
     error('binshift:Regression', ['Step 3 regression failed (%d macros of the run on the tracked maps differ from the tracked numbers.tex; ' ...
-        'tracked files unchanged: %s). Fix: read %s and find out why before using the corrected numbers.'], ndiff0, yesno(hash_ok), OUT_TXT);
+        'tracked files unchanged: %s; paired tests reproduced: %s). Fix: read %s and find out why before using the corrected numbers.'], ndiff0, yesno(hash_ok), yesno(all(same_paired)), OUT_TXT);
 end
 
 %% ---- step 4: table and macros -----------------------------------------------------------------------------
@@ -257,6 +274,14 @@ for q = {'PfaSos','FullSos'}, for k = 1:4, src{end+1} = ['Slope' q{1} roiN{k}]; 
 for q = {'PfaSos','FullSos'}, for w = {'Pool','PoolTwo','PoolLo','PoolHi'}, src{end+1} = [w{1} q{1}]; end, end %#ok<SAGROW>
 for q = {'PfaSos','FullSos','PfaMip','FullMip'}, src{end+1} = ['Cv' q{1}]; end %#ok<SAGROW>
 src = [src, {'BaLoaPfa','BaLoaFull','DemPfa','DemLoPfa','DemHiPfa','DemFull','DemLoFull','DemHiFull'}];
+% added 2026-12-17 after review: ROI neighbourhood, LOOCV ranges, near-rod ROIs, far-to-near calibration, in-sample SD,
+% paired PFA-Full difference.  Far*: inputs are the ROI means of the corrected 2DVSMSI maps, the unchanged GRE phase and
+% the probe temperatures, so they are corrected results.  Prec* (repeated PFA scans, data/rev_2b_blocks.mat) are NOT
+% exported: those scans were not reconstructed with the correction (see the note in the results file).
+src = [src, {'NbrSosLtMipPfa','NbrSosLtMipFull','NbrRmsMedPfaSos','NbrRmsMedFullSos','NbrCvMedPfaSos','NbrCvMedFullSos', ...
+    'NbrCvMedPfaMip','NbrCvMedFullMip','RmseMinSos','RmseMaxSos','RmseMinMip','RmseMaxMip','RmsePfaSosII','RmsePfaSosIII', ...
+    'RmseFullSosII','RmseFullSosIII','FarRmsePfaFwdII','FarRmsePfaFwdIII','FarRmseFullFwdII','FarRmseFullFwdIII', ...
+    'SdFitSosMin','SdFitSosMax','PairDiff','PairDiffLo','PairDiffHi'}];
 MAC = struct('name',{},'val',{},'src',{});
 MAC = addmac(MAC,'SignSlope',sprintf('%.3f',G.mean),'step 1: mean midpoint slope k over the fitted files, px/kHz');
 MAC = addmac(MAC,'SignSlopeLo',sprintf('%.3f',G.ci(1)),'step 1: lower 95% t limit of mean k');
@@ -268,6 +293,10 @@ MAC = addmac(MAC,'SignNumFitted',sprintf('%d',G.n),'step 1: files fitted');
 MAC = addmac(MAC,'SignNumSame',sprintf('%d',sum(G.nsame)),'step 1: files with k of the common sign (PFA + Full)');
 MAC = addmac(MAC,'SignCtrl',sprintf('%.3f',G.kp_meanabs),'step 1: mean |kp| of the column (control) slopes, px/kHz');
 MAC = addmac(MAC,'SignFminKhz',sprintf('%.1f',G.cfg.fmin_khz),'step 1: smallest |f| of the bins used, kHz');
+MAC = addmac(MAC,'SignBinsMin',sprintf('%d',min(nb_fit)),'step 1: smallest number of bins used in a per-file fit');
+MAC = addmac(MAC,'SignBinsMax',sprintf('%d',max(nb_fit)),'step 1: largest number of bins used in a per-file fit');
+MAC = addmac(MAC,'SignNumEligible',sprintf('%d',n_elig),'step 1: number of bins satisfying |f| >= SignFminKhz');
+MAC = addmac(MAC,'SignEchoMs',sprintf('%g',P.centre_echo_ms(1)),'settings: TE of the centre echo used by the sign test, ms (ctrech(1) x tesp)');
 MAC = addmac(MAC,'SignS',sprintf('%+d',S_SIGN),'step 1: correction sign s applied in steps 2-4');
 MAC = addmac(MAC,'BwPx',sprintf('%.0f',P.bw_px_hz),'settings: readout bandwidth per pixel, Hz');
 MAC = addmac(MAC,'PxMm',sprintf('%.2f',px_mm),'settings: readout pixel size, mm');
@@ -287,6 +316,41 @@ for i = 1:numel(src)
     MAC = addmac(MAC,src{i},cv,sprintf('corrected \\%s (step 4 table)',k));
     L{end+1} = sprintf('%-26s %-24s %-10s %-10s %+.*f', ['nBs' src{i}], k, u, cv, dec, str2double(cv)-str2double(u)); %#ok<SAGROW>
 end
+% paired cluster-bootstrap tests on the corrected maps (unchanged paired-test script, temporary copy)
+Pref = binshift_read_macros(PAIRED_FILES{1});  PS = binshift_read_macros(stS.paired_tex);
+psrc = {'TestPairPrel','TestCvDiffPFA','TestCvDiffLoPFA','TestCvDiffHiPFA','TestCvPrelPFA','TestCvDiffFull','TestCvDiffLoFull','TestCvDiffHiFull','TestCvPrelFull'};
+for i = 1:numel(psrc)
+    k = ['n' psrc{i}];
+    if ~isKey(Pref,k) || ~isKey(PS,k)
+        error('binshift:SourceMacro','Macro \\%s not found in the tracked or the corrected numbers_paired_tests.tex. Fix: update the list in binshift_sensitivity.m.',k);
+    end
+    u = Pref(k);  cv = PS(k);
+    MAC = addmac(MAC,psrc{i},cv,sprintf('corrected \\%s (step 4 table, paired tests)',k));
+    if any(cv == '<' | cv == '='), chg = ''; else
+        pdot = strfind(cv,'.');  if isempty(pdot), dec = 0; else, dec = numel(cv) - pdot; end
+        chg = sprintf('%+.*f', dec, str2double(cv)-str2double(u));
+    end
+    L{end+1} = sprintf('%-26s %-24s %-10s %-10s %s', ['nBs' psrc{i}], k, u, cv, chg); %#ok<SAGROW>
+end
+L{end+1} = 'paired-test P values at full precision, P = min(1, 2 min((n<=0 + 1)/(B+1), (n>=0 + 1)/(B+1))) from the counts in paired_tests_results.txt:';
+pu = paired_p(PAIRED_FILES{2});  pc = paired_p(stS.paired_txt);
+for i = 1:numel(pu)
+    L{end+1} = sprintf('  %-40s uncorrected P = %.8f (B %d; %d <= 0, %d >= 0)   corrected P = %.8f (B %d; %d <= 0, %d >= 0)', ...
+        pu(i).name, pu(i).p, pu(i).B, pu(i).nle, pu(i).nge, pc(i).p, pc(i).B, pc(i).nle, pc(i).nge); %#ok<SAGROW>
+end
+L{end+1} = sprintf('  corrected PFA MIP-minus-SOS CV test significant at 0.05: %s', yesno(pc(2).p < 0.05));
+L{end+1} = 'notes on inputs:';
+L{end+1} = '  Far* (far-to-near calibration): ROI means of the corrected 2DVSMSI maps, unchanged GRE phase and probe temperatures -> corrected, exported.';
+L{end+1} = '  Prec*/BlockOne* (repeated PFA scans, data/rev_2b_blocks.mat from rev_2b_precision.m): those scans were NOT reconstructed with the';
+L{end+1} = sprintf('    correction (only the conversion slope changes), so they are not exported; e.g. PrecSd %s -> %s in the corrected run.', Mref('nPrecSd'), MS('nPrecSd'));
+L{end+1} = 'analyses NOT recomputed by this script (their macro files are not regenerated):';
+L{end+1} = '  numbers_snr.tex      rev_pseudoreplica.m / rev_pseudoreplica_analysis.m / rev_write_dependence_summary.m: pseudo-replicas reconstructed';
+L{end+1} = '                       from raw data with the uncorrected pipeline and the tracked maps -> depends on the 2DVSMSI reconstruction, not corrected.';
+L{end+1} = '  numbers_roi_position.tex  rev_roi_position_sensitivity.m: reads data/T2MAP_and_img4i_native100.mat (T2MAPsos) and FAR -> depends on the maps, not corrected.';
+L{end+1} = '  numbers_gre_residual.tex  rev_gre_timepoint_residual.m: GRE phase and the GRE coefficients ALPHA_PAPER only -> no 2DVSMSI input.';
+L{end+1} = '  numbers_gre_sensitivity.tex  rev_gre_calibration_sensitivity.m: GRE phase, ROIs and probe temperatures only -> no 2DVSMSI input.';
+ag = {'nAlphaGreI','nAlphaGreII','nAlphaGreIII','nAlphaGreIV'};
+L{end+1} = sprintf('  check: GRE coefficients AlphaGreI-IV identical in the corrected run: %s', yesno(all(cellfun(@(k) strcmp(Mref(k),MS(k)), ag))));
 % largest changes of the per-ROI SOS slopes and LOOCV RMSE, from the full-precision values
 Fr = load(fullfile(refdir,'statistics_results_final.mat'),'m2_p_sos','m2_f_sos','loocv_rmse','M');
 Fc = load(stS.matfile,'m2_p_sos','m2_f_sos','loocv_rmse','M');
@@ -388,6 +452,18 @@ end
 
 function s = roman(k), r = {'I','II','III','IV'}; s = r{k}; end
 
+function P = paired_p(file)
+% The three tests of paired_tests_results.txt: name, B and the counts, and P recomputed from the counts.
+txt = splitlines(fileread(file));  P = struct('name',{},'p',{},'B',{},'nle',{},'nge',{});
+for i = 1:numel(txt)
+    t = regexp(txt{i},'^(T\d\s+\S+).*\((\d+) valid draws; (\d+) <= 0, (\d+) >= 0\)','tokens','once');
+    if isempty(t), continue; end
+    B = str2double(t{2});  nle = str2double(t{3});  nge = str2double(t{4});
+    P(end+1) = struct('name',strtrim(t{1}),'p',min(1, 2*min((nle+1)/(B+1), (nge+1)/(B+1))),'B',B,'nle',nle,'nge',nge); %#ok<AGROW>
+end
+assert(numel(P) == 3,'binshift:Paired','Expected 3 tests in %s, found %d. Fix: check the paired-test output format.',file,numel(P));
+end
+
 function H = hash_list(dirs, files)
 H = struct('file',{},'hash',{});
 for i = 1:numel(dirs)
@@ -398,7 +474,7 @@ for i = 1:numel(dirs)
     end
 end
 for i = 1:numel(files)
-    if isfile(files{i}), H(end+1) = struct('file',files{i},'hash',binshift_sha256(files{i})); end %#ok<AGROW>
+    if isfile(files{i}) && ~any(strcmp({H.file}, files{i})), H(end+1) = struct('file',files{i},'hash',binshift_sha256(files{i})); end %#ok<AGROW>
 end
 end
 
@@ -417,7 +493,7 @@ for i = 1:numel(H1)
     end
 end
 for i = 1:numel(H0)
-    if contains(H0(i).file,'T2MAP_and_img4i_native100.mat') || endsWith(H0(i).file,'numbers.tex')
+    if contains(H0(i).file,'T2MAP_and_img4i_native100.mat') || endsWith(H0(i).file,'numbers.tex') || endsWith(H0(i).file,'numbers_paired_tests.tex')
         j = strcmp(f1, H0(i).file);
         msg{end+1} = sprintf('sha256 %s %s (same after the run: %s)', H0(i).hash, rel(H0(i).file, root), yesno(any(j) && strcmp(H1(j).hash, H0(i).hash))); %#ok<AGROW>
     end

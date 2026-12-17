@@ -17,7 +17,7 @@ its sign test (one centroid of the whole window around the rod) could not determ
 
 ## Part A. Determining the direction of the bin shift again from the existing data: centroids computed separately at the two ends of the titanium rod (plan, written before the computation)
 
-Written: 2026-12-17 14:41 (Beijing time), session 7fda98e2. Reason: on 2026-12-17 at 14:33 the user asked "can the
+Written: 2026-12-17 14:41 (Beijing time). Reason: on 2026-12-17 at 14:33 one of the authors asked "can the
 direction of the shift be determined from the sequence file?"
 
 ### 1 Why it was not determined last time
@@ -80,6 +80,9 @@ the 12-13 report; k negative corresponds to s = +1.
 - It relies on the mirror-symmetry assumption of section 2. If the phantom, the shim or the two ends of the rod are not
   symmetric, the midpoint is offset, but by roughly the same amount for every bin, which mainly changes the intercept
   m0; if the offset changes clearly with frequency, the magnitude range of rule 2 in section 4 will not be met.
+  [Note added 2026-12-17 after independent review: this is not guaranteed. A midpoint bias that varies linearly with
+  frequency could change the slope, in principle even its sign, while all three rules are met; the rule is unchanged,
+  and the limitation is stated where the result is reported.]
 - It does not rely on the sign convention of the signal equation, nor on equal brightness of the two ends.
 - Data I had already seen before writing this plan: the whole-window centroid table at time point 3 in the 12-13
   report, the thumbnails of the 12 bins and the sum-of-squares magnitude image. The centroids of the two ends separately
@@ -95,6 +98,8 @@ Status when Part B was written: the sign test of Part A had been run once (2026-
 mean k = -0.461 px/kHz, correction s = +1), and the 2026-12-13 one-off analysis had produced the statistics for s = 0,
 +1 and -1. The authors then decided to report the correction as a sensitivity analysis. Part B fixes how the numbers are
 produced; it does not change the settings or the rule of Part A.
+
+Echo times (read from the code): centre echo e of the bin images takes its k-space centre from train echo e (`ctrech = [1 2 3 4]` in `binshift_dataSOS.m`), TE = e x 8 ms (`tesp = 8e-3` in both sequence writers), so the "first centre echo" of Part A is TE = 8 ms and the second is 16 ms; the T2 fit uses 16/24/32 ms.
 
 Step 1, sign test. `binshift_sign_test.m` applies sections 3 and 4 of Part A to `data/binshift_bins_echo1.mat`
 (written by the script from the raw data if it does not exist; in this repository it is distributed). If the rule gives "undetermined", the script writes
@@ -122,7 +127,9 @@ Step 3, statistics. The unchanged `code/statistics_analysis_final.m` is run twic
 `code/*.m` and `data/` (without `.dat`) with all outputs redirected to a temporary folder (`binshift_run_statistics.m`): once on the tracked maps, once on the corrected maps. ROI
 positions and probe temperatures are unchanged, so after the correction a ROI covers gel at a slightly different
 position. Regression checks: the run on the tracked maps reproduces every macro of `results/numbers.tex`; the
-SHA-256 of every file in `results/` and of the map files in `data/` is the same before and after the run.
+SHA-256 of every file in `results/` and of the map files in `data/` is the same before and after the run. In the same temporary copies the unchanged paired cluster-bootstrap test script is run after the statistics; on the
+tracked maps it must reproduce the tracked `numbers_paired_tests.tex` and `paired_tests_results.txt` exactly (added after
+review, 2026-12-17).
 
 Step 4, outputs (`output/results/`, git-ignored; reference copies in `results/`). `binshift_results.txt`: settings, per-file slopes, decision, sensitivities,
 regression checks, the table of uncorrected (reference `results/numbers.tex`) and corrected (temporary run) values, the per-ROI
