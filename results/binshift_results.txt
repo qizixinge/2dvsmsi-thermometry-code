@@ -52,6 +52,8 @@ data/T2MAP_and_img4i_native100_binshift.mat (raw data not available in this run)
 regression: run on the tracked maps vs the tracked numbers.tex: 0 of 515 macros differ; file text identical: yes
 corrected maps: 291 of 512 non-timing macros of numbers.tex change
 regression: unchanged paired_bootstrap_tests.m run on the tracked maps (same archived draws and seeds) vs the tracked numbers_paired_tests.tex: identical yes; vs paired_tests_results.txt: identical yes
+regression: tracked maps vs numbers_roi_position.tex: 0 of 299 macros differ; file text identical (byte for byte): yes
+regression: ROI input map SHA-256 and forward slopes match each temporary statistics run (PFA-SOS, Full-SOS): yes; uncorrected [0.53348170685756757 0.41031517940780826], corrected [0.54337022965067172 0.41732727164633532]
 tracked results, figures and data/ map files unchanged by the run (SHA-256 before = after): yes
 
 == Step 4: uncorrected (tracked numbers.tex of the paper) vs corrected (temporary run on the corrected maps) ==
@@ -142,7 +144,6 @@ notes on inputs:
 analyses NOT recomputed by this script (their macro files are not regenerated):
   numbers_snr.tex      rev_pseudoreplica.m / rev_pseudoreplica_analysis.m / rev_write_dependence_summary.m: pseudo-replicas reconstructed
                        from raw data with the uncorrected pipeline and the tracked maps -> depends on the 2DVSMSI reconstruction, not corrected.
-  numbers_roi_position.tex  rev_roi_position_sensitivity.m: reads data/T2MAP_and_img4i_native100.mat (T2MAPsos) and FAR -> depends on the maps, not corrected.
   numbers_gre_residual.tex  rev_gre_timepoint_residual.m: GRE phase and the GRE coefficients ALPHA_PAPER only -> no 2DVSMSI input.
   numbers_gre_sensitivity.tex  rev_gre_calibration_sensitivity.m: GRE phase, ROIs and probe temperatures only -> no 2DVSMSI input.
   check: GRE coefficients AlphaGreI-IV identical in the corrected run: yes
@@ -155,6 +156,309 @@ per-ROI SOS values at full precision (uncorrected -> corrected, change):
   FullSos ROI II  slope 0.41153 -> 0.41342 (+0.00189) ms/degC;  LOOCV RMSE 0.9863 -> 0.9246 (-0.0618) degC
   FullSos ROI III slope 0.41008 -> 0.41292 (+0.00284) ms/degC;  LOOCV RMSE 0.6906 -> 0.6414 (-0.0493) degC
   FullSos ROI IV  slope 0.35884 -> 0.35996 (+0.00112) ms/degC;  LOOCV RMSE 0.3726 -> 0.3739 (+0.0013) degC
+
+== Near-rod ROI-position sensitivity (rev_roi_position_sensitivity.m, numbers_roi_position.tex) ==
+Each run uses its own T2MAPsos and FAR. Identical compares the formatted values, including -- for empty groups.
+macro                                  source macro                         uncorrected  corrected    identical
+nBsGreAtTwoCalEightMax                 nGreAtTwoCalEightMax                 1.9          1.9          yes
+nBsGreAtTwoCalEightMin                 nGreAtTwoCalEightMin                 1.5          1.5          yes
+nBsGreAtTwoCalNineMax                  nGreAtTwoCalNineMax                  10.2         10.2         yes
+nBsGreAtTwoCalNineMin                  nGreAtTwoCalNineMin                  5.7          5.7          yes
+nBsGreAtTwoLitEightMax                 nGreAtTwoLitEightMax                 3.3          3.3          yes
+nBsGreAtTwoLitEightMin                 nGreAtTwoLitEightMin                 3.2          3.2          yes
+nBsGreAtTwoLitNineMax                  nGreAtTwoLitNineMax                  34           34           yes
+nBsGreAtTwoLitNineMin                  nGreAtTwoLitNineMin                  34           34           yes
+nBsGreAtTwoMagMax                      nGreAtTwoMagMax                      0.28         0.28         yes
+nBsGreAtTwoMagMin                      nGreAtTwoMagMin                      0.06         0.06         yes
+nBsGreAtTwoWrapMax                     nGreAtTwoWrapMax                     8            8            yes
+nBsGreAtTwoWrapMin                     nGreAtTwoWrapMin                     8            8            yes
+nBsGreSigRoiI                          nGreSigRoiI                          0.94         0.94         yes
+nBsGreSigRoiII                         nGreSigRoiII                         0.09         0.09         yes
+nBsGreSigRoiIII                        nGreSigRoiIII                        0.33         0.33         yes
+nBsGreSigRoiIV                         nGreSigRoiIV                         1.01         1.01         yes
+nBsRoiDistAllMax                       nRoiDistAllMax                       23           23           yes
+nBsRoiDistAllMin                       nRoiDistAllMin                       8            8            yes
+nBsRoiDistFullI                        nRoiDistFullI                        18           18           yes
+nBsRoiDistFullII                       nRoiDistFullII                       11           11           yes
+nBsRoiDistFullIII                      nRoiDistFullIII                      11           11           yes
+nBsRoiDistFullIV                       nRoiDistFullIV                       20           20           yes
+nBsRoiDistGreI                         nRoiDistGreI                         16           16           yes
+nBsRoiDistGreII                        nRoiDistGreII                        8            8            yes
+nBsRoiDistGreIII                       nRoiDistGreIII                       10           10           yes
+nBsRoiDistGreIV                        nRoiDistGreIV                        22           22           yes
+nBsRoiDistPfaI                         nRoiDistPfaI                         15           15           yes
+nBsRoiDistPfaII                        nRoiDistPfaII                        11           11           yes
+nBsRoiDistPfaIII                       nRoiDistPfaIII                       9            9            yes
+nBsRoiDistPfaIV                        nRoiDistPfaIV                        23           23           yes
+nBsRoiGapGreMax                        nRoiGapGreMax                        4.7          4.7          yes
+nBsRoiGapGreMin                        nRoiGapGreMin                        1.3          1.3          yes
+nBsRoiOffsetPfaFull                    nRoiOffsetPfaFull                    2.6          2.6          yes
+nBsRposBothPctRuleAThree               nRposBothPctRuleAThree               28           31           NO
+nBsRposBothPctRuleAThreeFar            nRposBothPctRuleAThreeFar            24           24           yes
+nBsRposBothPctRuleAThreeHoleFar        nRposBothPctRuleAThreeHoleFar        24           27           NO
+nBsRposBothPctRuleAThreeHoleNear       nRposBothPctRuleAThreeHoleNear       50           50           yes
+nBsRposBothPctRuleAThreeNear           nRposBothPctRuleAThreeNear           33           39           NO
+nBsRposBothPctRuleAThreeSigHigh        nRposBothPctRuleAThreeSigHigh        5            5            yes
+nBsRposBothPctRuleAThreeSigLow         nRposBothPctRuleAThreeSigLow         71           71           yes
+nBsRposBothPctRuleAThreeSigMid         nRposBothPctRuleAThreeSigMid         45           55           NO
+nBsRposBothPctRuleATwo                 nRposBothPctRuleATwo                 47           47           yes
+nBsRposBothPctRuleATwoFar              nRposBothPctRuleATwoFar              29           29           yes
+nBsRposBothPctRuleATwoHoleFar          nRposBothPctRuleATwoHoleFar          36           36           yes
+nBsRposBothPctRuleATwoHoleNear         nRposBothPctRuleATwoHoleNear         70           70           yes
+nBsRposBothPctRuleATwoNear             nRposBothPctRuleATwoNear             100          100          yes
+nBsRposBothPctRuleATwoSigHigh          nRposBothPctRuleATwoSigHigh          0            0            yes
+nBsRposBothPctRuleATwoSigLow           nRposBothPctRuleATwoSigLow           71           71           yes
+nBsRposBothPctRuleATwoSigMid           nRposBothPctRuleATwoSigMid           38           38           yes
+nBsRposBothPctRuleBThree               nRposBothPctRuleBThree               29           32           NO
+nBsRposBothPctRuleBThreeFar            nRposBothPctRuleBThreeFar            26           30           NO
+nBsRposBothPctRuleBThreeHoleFar        nRposBothPctRuleBThreeHoleFar        29           32           NO
+nBsRposBothPctRuleBThreeHoleNear       nRposBothPctRuleBThreeHoleNear       --           --           yes
+nBsRposBothPctRuleBThreeNear           nRposBothPctRuleBThreeNear           33           33           yes
+nBsRposBothPctRuleBThreeOut            nRposBothPctRuleBThreeOut            50           50           yes
+nBsRposBothPctRuleBThreeSigHigh        nRposBothPctRuleBThreeSigHigh        6            11           NO
+nBsRposBothPctRuleBThreeSigLow         nRposBothPctRuleBThreeSigLow         50           50           yes
+nBsRposBothPctRuleBThreeSigMid         nRposBothPctRuleBThreeSigMid         75           75           yes
+nBsRposBothPctRuleBTwo                 nRposBothPctRuleBTwo                 21           21           yes
+nBsRposBothPctRuleBTwoFar              nRposBothPctRuleBTwoFar              26           26           yes
+nBsRposBothPctRuleBTwoHoleFar          nRposBothPctRuleBTwoHoleFar          7            7            yes
+nBsRposBothPctRuleBTwoHoleNear         nRposBothPctRuleBTwoHoleNear         50           50           yes
+nBsRposBothPctRuleBTwoNear             nRposBothPctRuleBTwoNear             --           --           yes
+nBsRposBothPctRuleBTwoOut              nRposBothPctRuleBTwoOut              17           17           yes
+nBsRposBothPctRuleBTwoSigHigh          nRposBothPctRuleBTwoSigHigh          0            0            yes
+nBsRposBothPctRuleBTwoSigLow           nRposBothPctRuleBTwoSigLow           43           43           yes
+nBsRposBothPctRuleBTwoSigMid           nRposBothPctRuleBTwoSigMid           46           46           yes
+nBsRposFullPctRuleAThree               nRposFullPctRuleAThree               31           31           yes
+nBsRposFullPctRuleAThreeFar            nRposFullPctRuleAThreeFar            24           24           yes
+nBsRposFullPctRuleAThreeHoleFar        nRposFullPctRuleAThreeHoleFar        27           27           yes
+nBsRposFullPctRuleAThreeHoleNear       nRposFullPctRuleAThreeHoleNear       50           50           yes
+nBsRposFullPctRuleAThreeNear           nRposFullPctRuleAThreeNear           39           39           yes
+nBsRposFullPctRuleAThreeSigHigh        nRposFullPctRuleAThreeSigHigh        5            5            yes
+nBsRposFullPctRuleAThreeSigLow         nRposFullPctRuleAThreeSigLow         71           71           yes
+nBsRposFullPctRuleAThreeSigMid         nRposFullPctRuleAThreeSigMid         55           55           yes
+nBsRposFullPctRuleATwo                 nRposFullPctRuleATwo                 56           56           yes
+nBsRposFullPctRuleATwoFar              nRposFullPctRuleATwoFar              42           42           yes
+nBsRposFullPctRuleATwoHoleFar          nRposFullPctRuleATwoHoleFar          41           41           yes
+nBsRposFullPctRuleATwoHoleNear         nRposFullPctRuleATwoHoleNear         90           90           yes
+nBsRposFullPctRuleATwoNear             nRposFullPctRuleATwoNear             100          100          yes
+nBsRposFullPctRuleATwoSigHigh          nRposFullPctRuleATwoSigHigh          0            0            yes
+nBsRposFullPctRuleATwoSigLow           nRposFullPctRuleATwoSigLow           93           93           yes
+nBsRposFullPctRuleATwoSigMid           nRposFullPctRuleATwoSigMid           38           38           yes
+nBsRposFullPctRuleBThree               nRposFullPctRuleBThree               29           36           NO
+nBsRposFullPctRuleBThreeFar            nRposFullPctRuleBThreeFar            26           35           NO
+nBsRposFullPctRuleBThreeHoleFar        nRposFullPctRuleBThreeHoleFar        29           36           NO
+nBsRposFullPctRuleBThreeHoleNear       nRposFullPctRuleBThreeHoleNear       --           --           yes
+nBsRposFullPctRuleBThreeNear           nRposFullPctRuleBThreeNear           33           33           yes
+nBsRposFullPctRuleBThreeOut            nRposFullPctRuleBThreeOut            50           50           yes
+nBsRposFullPctRuleBThreeSigHigh        nRposFullPctRuleBThreeSigHigh        6            17           NO
+nBsRposFullPctRuleBThreeSigLow         nRposFullPctRuleBThreeSigLow         50           50           yes
+nBsRposFullPctRuleBThreeSigMid         nRposFullPctRuleBThreeSigMid         75           75           yes
+nBsRposFullPctRuleBTwo                 nRposFullPctRuleBTwo                 28           28           yes
+nBsRposFullPctRuleBTwoFar              nRposFullPctRuleBTwoFar              42           42           yes
+nBsRposFullPctRuleBTwoHoleFar          nRposFullPctRuleBTwoHoleFar          17           17           yes
+nBsRposFullPctRuleBTwoHoleNear         nRposFullPctRuleBTwoHoleNear         50           50           yes
+nBsRposFullPctRuleBTwoNear             nRposFullPctRuleBTwoNear             --           --           yes
+nBsRposFullPctRuleBTwoOut              nRposFullPctRuleBTwoOut              17           17           yes
+nBsRposFullPctRuleBTwoSigHigh          nRposFullPctRuleBTwoSigHigh          0            0            yes
+nBsRposFullPctRuleBTwoSigLow           nRposFullPctRuleBTwoSigLow           86           86           yes
+nBsRposFullPctRuleBTwoSigMid           nRposFullPctRuleBTwoSigMid           46           46           yes
+nBsRposMedDiffFullRuleAThree           nRposMedDiffFullRuleAThree           -0.59        -0.43        NO
+nBsRposMedDiffFullRuleAThreeFar        nRposMedDiffFullRuleAThreeFar        -0.54        -0.43        NO
+nBsRposMedDiffFullRuleAThreeNear       nRposMedDiffFullRuleAThreeNear       -0.95        -0.68        NO
+nBsRposMedDiffFullRuleAThreeSigHigh    nRposMedDiffFullRuleAThreeSigHigh    -1.36        -1.14        NO
+nBsRposMedDiffFullRuleAThreeSigLow     nRposMedDiffFullRuleAThreeSigLow     1.35         1.47         NO
+nBsRposMedDiffFullRuleAThreeSigMid     nRposMedDiffFullRuleAThreeSigMid     0.03         0.03         yes
+nBsRposMedDiffFullRuleATwo             nRposMedDiffFullRuleATwo             0.14         0.33         NO
+nBsRposMedDiffFullRuleATwoFar          nRposMedDiffFullRuleATwoFar          -0.31        -0.13        NO
+nBsRposMedDiffFullRuleATwoNear         nRposMedDiffFullRuleATwoNear         3.10         3.09         NO
+nBsRposMedDiffFullRuleATwoSigHigh      nRposMedDiffFullRuleATwoSigHigh      -0.60        -0.60        yes
+nBsRposMedDiffFullRuleATwoSigLow       nRposMedDiffFullRuleATwoSigLow       0.92         0.90         NO
+nBsRposMedDiffFullRuleATwoSigMid       nRposMedDiffFullRuleATwoSigMid       -0.28        -0.08        NO
+nBsRposMedDiffFullRuleBThree           nRposMedDiffFullRuleBThree           -0.46        -0.32        NO
+nBsRposMedDiffFullRuleBThreeFar        nRposMedDiffFullRuleBThreeFar        -0.48        -0.36        NO
+nBsRposMedDiffFullRuleBThreeNear       nRposMedDiffFullRuleBThreeNear       -2.26        -2.06        NO
+nBsRposMedDiffFullRuleBThreeOut        nRposMedDiffFullRuleBThreeOut        -0.13        -0.02        NO
+nBsRposMedDiffFullRuleBThreeSigHigh    nRposMedDiffFullRuleBThreeSigHigh    -0.62        -0.52        NO
+nBsRposMedDiffFullRuleBThreeSigLow     nRposMedDiffFullRuleBThreeSigLow     0.40         0.52         NO
+nBsRposMedDiffFullRuleBThreeSigMid     nRposMedDiffFullRuleBThreeSigMid     0.70         0.80         NO
+nBsRposMedDiffFullRuleBTwo             nRposMedDiffFullRuleBTwo             -0.60        -0.60        yes
+nBsRposMedDiffFullRuleBTwoFar          nRposMedDiffFullRuleBTwoFar          -0.40        -0.25        NO
+nBsRposMedDiffFullRuleBTwoNear         nRposMedDiffFullRuleBTwoNear         --           --           yes
+nBsRposMedDiffFullRuleBTwoOut          nRposMedDiffFullRuleBTwoOut          -1.36        -1.37        NO
+nBsRposMedDiffFullRuleBTwoSigHigh      nRposMedDiffFullRuleBTwoSigHigh      -1.34        -1.36        NO
+nBsRposMedDiffFullRuleBTwoSigLow       nRposMedDiffFullRuleBTwoSigLow       0.14         0.40         NO
+nBsRposMedDiffFullRuleBTwoSigMid       nRposMedDiffFullRuleBTwoSigMid       -0.08        -0.15        NO
+nBsRposMedDiffPfaRuleAThree            nRposMedDiffPfaRuleAThree            0.12         0.18         NO
+nBsRposMedDiffPfaRuleAThreeFar         nRposMedDiffPfaRuleAThreeFar         0.12         0.18         NO
+nBsRposMedDiffPfaRuleAThreeNear        nRposMedDiffPfaRuleAThreeNear        0.05         0.25         NO
+nBsRposMedDiffPfaRuleAThreeSigHigh     nRposMedDiffPfaRuleAThreeSigHigh     -0.30        -0.17        NO
+nBsRposMedDiffPfaRuleAThreeSigLow      nRposMedDiffPfaRuleAThreeSigLow      1.35         1.48         NO
+nBsRposMedDiffPfaRuleAThreeSigMid      nRposMedDiffPfaRuleAThreeSigMid      0.36         0.54         NO
+nBsRposMedDiffPfaRuleATwo              nRposMedDiffPfaRuleATwo              -0.11        -0.15        NO
+nBsRposMedDiffPfaRuleATwoFar           nRposMedDiffPfaRuleATwoFar           -0.34        -0.43        NO
+nBsRposMedDiffPfaRuleATwoNear          nRposMedDiffPfaRuleATwoNear          3.02         2.96         NO
+nBsRposMedDiffPfaRuleATwoSigHigh       nRposMedDiffPfaRuleATwoSigHigh       -0.70        -0.81        NO
+nBsRposMedDiffPfaRuleATwoSigLow        nRposMedDiffPfaRuleATwoSigLow        1.05         1.03         NO
+nBsRposMedDiffPfaRuleATwoSigMid        nRposMedDiffPfaRuleATwoSigMid        -0.32        -0.38        NO
+nBsRposMedDiffPfaRuleBThree            nRposMedDiffPfaRuleBThree            0.11         0.15         NO
+nBsRposMedDiffPfaRuleBThreeFar         nRposMedDiffPfaRuleBThreeFar         0.12         0.18         NO
+nBsRposMedDiffPfaRuleBThreeNear        nRposMedDiffPfaRuleBThreeNear        -0.74        -0.54        NO
+nBsRposMedDiffPfaRuleBThreeOut         nRposMedDiffPfaRuleBThreeOut         0.12         0.04         NO
+nBsRposMedDiffPfaRuleBThreeSigHigh     nRposMedDiffPfaRuleBThreeSigHigh     -0.19        -0.09        NO
+nBsRposMedDiffPfaRuleBThreeSigLow      nRposMedDiffPfaRuleBThreeSigLow      0.73         0.79         NO
+nBsRposMedDiffPfaRuleBThreeSigMid      nRposMedDiffPfaRuleBThreeSigMid      1.14         1.21         NO
+nBsRposMedDiffPfaRuleBTwo              nRposMedDiffPfaRuleBTwo              -0.56        -0.66        NO
+nBsRposMedDiffPfaRuleBTwoFar           nRposMedDiffPfaRuleBTwoFar           -0.41        -0.49        NO
+nBsRposMedDiffPfaRuleBTwoNear          nRposMedDiffPfaRuleBTwoNear          --           --           yes
+nBsRposMedDiffPfaRuleBTwoOut           nRposMedDiffPfaRuleBTwoOut           -0.91        -0.96        NO
+nBsRposMedDiffPfaRuleBTwoSigHigh       nRposMedDiffPfaRuleBTwoSigHigh       -0.90        -0.98        NO
+nBsRposMedDiffPfaRuleBTwoSigLow        nRposMedDiffPfaRuleBTwoSigLow        -0.12        -0.15        NO
+nBsRposMedDiffPfaRuleBTwoSigMid        nRposMedDiffPfaRuleBTwoSigMid        0.01         0.09         NO
+nBsRposMedFullRuleAThree               nRposMedFullRuleAThree               2.23         2.08         NO
+nBsRposMedFullRuleAThreeFar            nRposMedFullRuleAThreeFar            1.97         1.76         NO
+nBsRposMedFullRuleAThreeNear           nRposMedFullRuleAThreeNear           2.59         2.33         NO
+nBsRposMedFullRuleAThreeSigHigh        nRposMedFullRuleAThreeSigHigh        2.15         1.96         NO
+nBsRposMedFullRuleAThreeSigLow         nRposMedFullRuleAThreeSigLow         2.59         2.44         NO
+nBsRposMedFullRuleAThreeSigMid         nRposMedFullRuleAThreeSigMid         2.23         2.13         NO
+nBsRposMedFullRuleATwo                 nRposMedFullRuleATwo                 0.83         0.88         NO
+nBsRposMedFullRuleATwoFar              nRposMedFullRuleATwoFar              1.15         0.90         NO
+nBsRposMedFullRuleATwoNear             nRposMedFullRuleATwoNear             0.66         0.88         NO
+nBsRposMedFullRuleATwoSigHigh          nRposMedFullRuleATwoSigHigh          0.69         0.69         yes
+nBsRposMedFullRuleATwoSigLow           nRposMedFullRuleATwoSigLow           0.81         0.88         NO
+nBsRposMedFullRuleATwoSigMid           nRposMedFullRuleATwoSigMid           1.15         0.90         NO
+nBsRposMedFullRuleBThree               nRposMedFullRuleBThree               1.76         1.66         NO
+nBsRposMedFullRuleBThreeFar            nRposMedFullRuleBThreeFar            1.76         1.66         NO
+nBsRposMedFullRuleBThreeNear           nRposMedFullRuleBThreeNear           2.93         2.73         NO
+nBsRposMedFullRuleBThreeOut            nRposMedFullRuleBThreeOut            0.66         0.55         NO
+nBsRposMedFullRuleBThreeSigHigh        nRposMedFullRuleBThreeSigHigh        1.76         1.66         NO
+nBsRposMedFullRuleBThreeSigLow         nRposMedFullRuleBThreeSigLow         1.21         1.10         NO
+nBsRposMedFullRuleBThreeSigMid         nRposMedFullRuleBThreeSigMid         2.15         1.96         NO
+nBsRposMedFullRuleBTwo                 nRposMedFullRuleBTwo                 1.72         1.69         NO
+nBsRposMedFullRuleBTwoFar              nRposMedFullRuleBTwoFar              1.15         0.90         NO
+nBsRposMedFullRuleBTwoNear             nRposMedFullRuleBTwoNear             --           --           yes
+nBsRposMedFullRuleBTwoOut              nRposMedFullRuleBTwoOut              1.90         1.94         NO
+nBsRposMedFullRuleBTwoSigHigh          nRposMedFullRuleBTwoSigHigh          1.72         1.69         NO
+nBsRposMedFullRuleBTwoSigLow           nRposMedFullRuleBTwoSigLow           1.15         0.90         NO
+nBsRposMedFullRuleBTwoSigMid           nRposMedFullRuleBTwoSigMid           2.04         1.99         NO
+nBsRposMedGreRuleAThree                nRposMedGreRuleAThree                1.04         1.04         yes
+nBsRposMedGreRuleAThreeFar             nRposMedGreRuleAThreeFar             1.04         1.04         yes
+nBsRposMedGreRuleAThreeNear            nRposMedGreRuleAThreeNear            1.12         1.12         yes
+nBsRposMedGreRuleAThreeSigHigh         nRposMedGreRuleAThreeSigHigh         0.75         0.75         yes
+nBsRposMedGreRuleAThreeSigLow          nRposMedGreRuleAThreeSigLow          2.56         2.56         yes
+nBsRposMedGreRuleAThreeSigMid          nRposMedGreRuleAThreeSigMid          1.48         1.48         yes
+nBsRposMedGreRuleATwo                  nRposMedGreRuleATwo                  1.07         1.07         yes
+nBsRposMedGreRuleATwoFar               nRposMedGreRuleATwoFar               0.77         0.77         yes
+nBsRposMedGreRuleATwoNear              nRposMedGreRuleATwoNear              3.93         3.93         yes
+nBsRposMedGreRuleATwoSigHigh           nRposMedGreRuleATwoSigHigh           0.29         0.29         yes
+nBsRposMedGreRuleATwoSigLow            nRposMedGreRuleATwoSigLow            2.45         2.45         yes
+nBsRposMedGreRuleATwoSigMid            nRposMedGreRuleATwoSigMid            0.81         0.81         yes
+nBsRposMedGreRuleBThree                nRposMedGreRuleBThree                0.77         0.77         yes
+nBsRposMedGreRuleBThreeFar             nRposMedGreRuleBThreeFar             0.78         0.78         yes
+nBsRposMedGreRuleBThreeNear            nRposMedGreRuleBThreeNear            0.83         0.83         yes
+nBsRposMedGreRuleBThreeOut             nRposMedGreRuleBThreeOut             0.53         0.53         yes
+nBsRposMedGreRuleBThreeSigHigh         nRposMedGreRuleBThreeSigHigh         0.62         0.62         yes
+nBsRposMedGreRuleBThreeSigLow          nRposMedGreRuleBThreeSigLow          1.61         1.61         yes
+nBsRposMedGreRuleBThreeSigMid          nRposMedGreRuleBThreeSigMid          2.16         2.16         yes
+nBsRposMedGreRuleBTwo                  nRposMedGreRuleBTwo                  0.51         0.51         yes
+nBsRposMedGreRuleBTwoFar               nRposMedGreRuleBTwoFar               0.73         0.73         yes
+nBsRposMedGreRuleBTwoNear              nRposMedGreRuleBTwoNear              --           --           yes
+nBsRposMedGreRuleBTwoOut               nRposMedGreRuleBTwoOut               0.39         0.39         yes
+nBsRposMedGreRuleBTwoSigHigh           nRposMedGreRuleBTwoSigHigh           0.32         0.32         yes
+nBsRposMedGreRuleBTwoSigLow            nRposMedGreRuleBTwoSigLow            1.02         1.02         yes
+nBsRposMedGreRuleBTwoSigMid            nRposMedGreRuleBTwoSigMid            1.85         1.85         yes
+nBsRposMedPfaRuleAThree                nRposMedPfaRuleAThree                0.95         0.80         NO
+nBsRposMedPfaRuleAThreeFar             nRposMedPfaRuleAThreeFar             0.93         0.80         NO
+nBsRposMedPfaRuleAThreeNear            nRposMedPfaRuleAThreeNear            1.04         0.84         NO
+nBsRposMedPfaRuleAThreeSigHigh         nRposMedPfaRuleAThreeSigHigh         0.97         0.80         NO
+nBsRposMedPfaRuleAThreeSigLow          nRposMedPfaRuleAThreeSigLow          0.63         0.58         NO
+nBsRposMedPfaRuleAThreeSigMid          nRposMedPfaRuleAThreeSigMid          0.97         0.80         NO
+nBsRposMedPfaRuleATwo                  nRposMedPfaRuleATwo                  0.96         1.03         NO
+nBsRposMedPfaRuleATwoFar               nRposMedPfaRuleATwoFar               1.13         1.19         NO
+nBsRposMedPfaRuleATwoNear              nRposMedPfaRuleATwoNear              0.84         0.87         NO
+nBsRposMedPfaRuleATwoSigHigh           nRposMedPfaRuleATwoSigHigh           0.78         0.91         NO
+nBsRposMedPfaRuleATwoSigLow            nRposMedPfaRuleATwoSigLow            0.96         1.02         NO
+nBsRposMedPfaRuleATwoSigMid            nRposMedPfaRuleATwoSigMid            1.13         1.19         NO
+nBsRposMedPfaRuleBThree                nRposMedPfaRuleBThree                0.93         0.80         NO
+nBsRposMedPfaRuleBThreeFar             nRposMedPfaRuleBThreeFar             0.92         0.80         NO
+nBsRposMedPfaRuleBThreeNear            nRposMedPfaRuleBThreeNear            1.56         1.37         NO
+nBsRposMedPfaRuleBThreeOut             nRposMedPfaRuleBThreeOut             0.40         0.49         NO
+nBsRposMedPfaRuleBThreeSigHigh         nRposMedPfaRuleBThreeSigHigh         0.93         0.80         NO
+nBsRposMedPfaRuleBThreeSigLow          nRposMedPfaRuleBThreeSigLow          0.88         0.83         NO
+nBsRposMedPfaRuleBThreeSigMid          nRposMedPfaRuleBThreeSigMid          0.93         0.78         NO
+nBsRposMedPfaRuleBTwo                  nRposMedPfaRuleBTwo                  1.43         1.43         yes
+nBsRposMedPfaRuleBTwoFar               nRposMedPfaRuleBTwoFar               1.14         1.19         NO
+nBsRposMedPfaRuleBTwoNear              nRposMedPfaRuleBTwoNear              --           --           yes
+nBsRposMedPfaRuleBTwoOut               nRposMedPfaRuleBTwoOut               1.63         1.63         yes
+nBsRposMedPfaRuleBTwoSigHigh           nRposMedPfaRuleBTwoSigHigh           1.30         1.38         NO
+nBsRposMedPfaRuleBTwoSigLow            nRposMedPfaRuleBTwoSigLow            1.14         1.19         NO
+nBsRposMedPfaRuleBTwoSigMid            nRposMedPfaRuleBTwoSigMid            1.66         1.66         yes
+nBsRposNumRuleAThree                   nRposNumRuleAThree                   39           39           yes
+nBsRposNumRuleAThreeFar                nRposNumRuleAThreeFar                21           21           yes
+nBsRposNumRuleAThreeHoleFar            nRposNumRuleAThreeHoleFar            33           33           yes
+nBsRposNumRuleAThreeHoleNear           nRposNumRuleAThreeHoleNear           6            6            yes
+nBsRposNumRuleAThreeNear               nRposNumRuleAThreeNear               18           18           yes
+nBsRposNumRuleAThreeSigHigh            nRposNumRuleAThreeSigHigh            21           21           yes
+nBsRposNumRuleAThreeSigLow             nRposNumRuleAThreeSigLow             7            7            yes
+nBsRposNumRuleAThreeSigMid             nRposNumRuleAThreeSigMid             11           11           yes
+nBsRposNumRuleATwo                     nRposNumRuleATwo                     32           32           yes
+nBsRposNumRuleATwoFar                  nRposNumRuleATwoFar                  24           24           yes
+nBsRposNumRuleATwoHoleFar              nRposNumRuleATwoHoleFar              22           22           yes
+nBsRposNumRuleATwoHoleNear             nRposNumRuleATwoHoleNear             10           10           yes
+nBsRposNumRuleATwoNear                 nRposNumRuleATwoNear                 8            8            yes
+nBsRposNumRuleATwoSigHigh              nRposNumRuleATwoSigHigh              5            5            yes
+nBsRposNumRuleATwoSigLow               nRposNumRuleATwoSigLow               14           14           yes
+nBsRposNumRuleATwoSigMid               nRposNumRuleATwoSigMid               13           13           yes
+nBsRposNumRuleBThree                   nRposNumRuleBThree                   28           28           yes
+nBsRposNumRuleBThreeFar                nRposNumRuleBThreeFar                23           23           yes
+nBsRposNumRuleBThreeHoleFar            nRposNumRuleBThreeHoleFar            28           28           yes
+nBsRposNumRuleBThreeHoleNear           nRposNumRuleBThreeHoleNear           0            0            yes
+nBsRposNumRuleBThreeNear               nRposNumRuleBThreeNear               3            3            yes
+nBsRposNumRuleBThreeOut                nRposNumRuleBThreeOut                2            2            yes
+nBsRposNumRuleBThreeSigHigh            nRposNumRuleBThreeSigHigh            18           18           yes
+nBsRposNumRuleBThreeSigLow             nRposNumRuleBThreeSigLow             2            2            yes
+nBsRposNumRuleBThreeSigMid             nRposNumRuleBThreeSigMid             8            8            yes
+nBsRposNumRuleBTwo                     nRposNumRuleBTwo                     43           43           yes
+nBsRposNumRuleBTwoFar                  nRposNumRuleBTwoFar                  19           19           yes
+nBsRposNumRuleBTwoHoleFar              nRposNumRuleBTwoHoleFar              29           29           yes
+nBsRposNumRuleBTwoHoleNear             nRposNumRuleBTwoHoleNear             14           14           yes
+nBsRposNumRuleBTwoNear                 nRposNumRuleBTwoNear                 0            0            yes
+nBsRposNumRuleBTwoOut                  nRposNumRuleBTwoOut                  24           24           yes
+nBsRposNumRuleBTwoSigHigh              nRposNumRuleBTwoSigHigh              23           23           yes
+nBsRposNumRuleBTwoSigLow               nRposNumRuleBTwoSigLow               7            7            yes
+nBsRposNumRuleBTwoSigMid               nRposNumRuleBTwoSigMid               13           13           yes
+nBsRposPfaPctRuleAThree                nRposPfaPctRuleAThree                54           62           NO
+nBsRposPfaPctRuleAThreeFar             nRposPfaPctRuleAThreeFar             57           57           yes
+nBsRposPfaPctRuleAThreeHoleFar         nRposPfaPctRuleAThreeHoleFar         45           55           NO
+nBsRposPfaPctRuleAThreeHoleNear        nRposPfaPctRuleAThreeHoleNear        100          100          yes
+nBsRposPfaPctRuleAThreeNear            nRposPfaPctRuleAThreeNear            50           67           NO
+nBsRposPfaPctRuleAThreeSigHigh         nRposPfaPctRuleAThreeSigHigh         29           38           NO
+nBsRposPfaPctRuleAThreeSigLow          nRposPfaPctRuleAThreeSigLow          100          100          yes
+nBsRposPfaPctRuleAThreeSigMid          nRposPfaPctRuleAThreeSigMid          73           82           NO
+nBsRposPfaPctRuleATwo                  nRposPfaPctRuleATwo                  47           47           yes
+nBsRposPfaPctRuleATwoFar               nRposPfaPctRuleATwoFar               29           29           yes
+nBsRposPfaPctRuleATwoHoleFar           nRposPfaPctRuleATwoHoleFar           36           36           yes
+nBsRposPfaPctRuleATwoHoleNear          nRposPfaPctRuleATwoHoleNear          70           70           yes
+nBsRposPfaPctRuleATwoNear              nRposPfaPctRuleATwoNear              100          100          yes
+nBsRposPfaPctRuleATwoSigHigh           nRposPfaPctRuleATwoSigHigh           0            0            yes
+nBsRposPfaPctRuleATwoSigLow            nRposPfaPctRuleATwoSigLow            71           71           yes
+nBsRposPfaPctRuleATwoSigMid            nRposPfaPctRuleATwoSigMid            38           38           yes
+nBsRposPfaPctRuleBThree                nRposPfaPctRuleBThree                54           57           NO
+nBsRposPfaPctRuleBThreeFar             nRposPfaPctRuleBThreeFar             57           61           NO
+nBsRposPfaPctRuleBThreeHoleFar         nRposPfaPctRuleBThreeHoleFar         54           57           NO
+nBsRposPfaPctRuleBThreeHoleNear        nRposPfaPctRuleBThreeHoleNear        --           --           yes
+nBsRposPfaPctRuleBThreeNear            nRposPfaPctRuleBThreeNear            33           33           yes
+nBsRposPfaPctRuleBThreeOut             nRposPfaPctRuleBThreeOut             50           50           yes
+nBsRposPfaPctRuleBThreeSigHigh         nRposPfaPctRuleBThreeSigHigh         33           39           NO
+nBsRposPfaPctRuleBThreeSigLow          nRposPfaPctRuleBThreeSigLow          100          100          yes
+nBsRposPfaPctRuleBThreeSigMid          nRposPfaPctRuleBThreeSigMid          88           88           yes
+nBsRposPfaPctRuleBTwo                  nRposPfaPctRuleBTwo                  23           23           yes
+nBsRposPfaPctRuleBTwoFar               nRposPfaPctRuleBTwoFar               26           26           yes
+nBsRposPfaPctRuleBTwoHoleFar           nRposPfaPctRuleBTwoHoleFar           7            7            yes
+nBsRposPfaPctRuleBTwoHoleNear          nRposPfaPctRuleBTwoHoleNear          57           57           yes
+nBsRposPfaPctRuleBTwoNear              nRposPfaPctRuleBTwoNear              --           --           yes
+nBsRposPfaPctRuleBTwoOut               nRposPfaPctRuleBTwoOut               21           21           yes
+nBsRposPfaPctRuleBTwoSigHigh           nRposPfaPctRuleBTwoSigHigh           0            0            yes
+nBsRposPfaPctRuleBTwoSigLow            nRposPfaPctRuleBTwoSigLow            43           43           yes
+nBsRposPfaPctRuleBTwoSigMid            nRposPfaPctRuleBTwoSigMid            54           54           yes
 
 == Macros written to numbers_binshift.tex (name = value  <- source) ==
 nBsSignSlope = -0.461  <- step 1: mean midpoint slope k over the fitted files, px/kHz
@@ -259,17 +563,319 @@ nBsSlopeChangeMaxFull = 0.004  <- step 4: largest |change| of a per-ROI FullSos 
 nBsSlopeChangeRoiFull = I  <- step 4: ROI of that slope change (FullSos)
 nBsRmseChangeMaxFull = 0.06  <- step 4: largest |change| of a per-ROI FullSos LOOCV RMSE, degC (full precision)
 nBsRmseChangeRoiFull = II  <- step 4: ROI of that RMSE change (FullSos)
+nBsGreAtTwoCalEightMax = 1.9  <- corrected \nGreAtTwoCalEightMax (numbers_roi_position.tex)
+nBsGreAtTwoCalEightMin = 1.5  <- corrected \nGreAtTwoCalEightMin (numbers_roi_position.tex)
+nBsGreAtTwoCalNineMax = 10.2  <- corrected \nGreAtTwoCalNineMax (numbers_roi_position.tex)
+nBsGreAtTwoCalNineMin = 5.7  <- corrected \nGreAtTwoCalNineMin (numbers_roi_position.tex)
+nBsGreAtTwoLitEightMax = 3.3  <- corrected \nGreAtTwoLitEightMax (numbers_roi_position.tex)
+nBsGreAtTwoLitEightMin = 3.2  <- corrected \nGreAtTwoLitEightMin (numbers_roi_position.tex)
+nBsGreAtTwoLitNineMax = 34  <- corrected \nGreAtTwoLitNineMax (numbers_roi_position.tex)
+nBsGreAtTwoLitNineMin = 34  <- corrected \nGreAtTwoLitNineMin (numbers_roi_position.tex)
+nBsGreAtTwoMagMax = 0.28  <- corrected \nGreAtTwoMagMax (numbers_roi_position.tex)
+nBsGreAtTwoMagMin = 0.06  <- corrected \nGreAtTwoMagMin (numbers_roi_position.tex)
+nBsGreAtTwoWrapMax = 8  <- corrected \nGreAtTwoWrapMax (numbers_roi_position.tex)
+nBsGreAtTwoWrapMin = 8  <- corrected \nGreAtTwoWrapMin (numbers_roi_position.tex)
+nBsGreSigRoiI = 0.94  <- corrected \nGreSigRoiI (numbers_roi_position.tex)
+nBsGreSigRoiII = 0.09  <- corrected \nGreSigRoiII (numbers_roi_position.tex)
+nBsGreSigRoiIII = 0.33  <- corrected \nGreSigRoiIII (numbers_roi_position.tex)
+nBsGreSigRoiIV = 1.01  <- corrected \nGreSigRoiIV (numbers_roi_position.tex)
+nBsRoiDistAllMax = 23  <- corrected \nRoiDistAllMax (numbers_roi_position.tex)
+nBsRoiDistAllMin = 8  <- corrected \nRoiDistAllMin (numbers_roi_position.tex)
+nBsRoiDistFullI = 18  <- corrected \nRoiDistFullI (numbers_roi_position.tex)
+nBsRoiDistFullII = 11  <- corrected \nRoiDistFullII (numbers_roi_position.tex)
+nBsRoiDistFullIII = 11  <- corrected \nRoiDistFullIII (numbers_roi_position.tex)
+nBsRoiDistFullIV = 20  <- corrected \nRoiDistFullIV (numbers_roi_position.tex)
+nBsRoiDistGreI = 16  <- corrected \nRoiDistGreI (numbers_roi_position.tex)
+nBsRoiDistGreII = 8  <- corrected \nRoiDistGreII (numbers_roi_position.tex)
+nBsRoiDistGreIII = 10  <- corrected \nRoiDistGreIII (numbers_roi_position.tex)
+nBsRoiDistGreIV = 22  <- corrected \nRoiDistGreIV (numbers_roi_position.tex)
+nBsRoiDistPfaI = 15  <- corrected \nRoiDistPfaI (numbers_roi_position.tex)
+nBsRoiDistPfaII = 11  <- corrected \nRoiDistPfaII (numbers_roi_position.tex)
+nBsRoiDistPfaIII = 9  <- corrected \nRoiDistPfaIII (numbers_roi_position.tex)
+nBsRoiDistPfaIV = 23  <- corrected \nRoiDistPfaIV (numbers_roi_position.tex)
+nBsRoiGapGreMax = 4.7  <- corrected \nRoiGapGreMax (numbers_roi_position.tex)
+nBsRoiGapGreMin = 1.3  <- corrected \nRoiGapGreMin (numbers_roi_position.tex)
+nBsRoiOffsetPfaFull = 2.6  <- corrected \nRoiOffsetPfaFull (numbers_roi_position.tex)
+nBsRposBothPctRuleAThree = 31  <- corrected \nRposBothPctRuleAThree (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeFar = 24  <- corrected \nRposBothPctRuleAThreeFar (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeHoleFar = 27  <- corrected \nRposBothPctRuleAThreeHoleFar (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeHoleNear = 50  <- corrected \nRposBothPctRuleAThreeHoleNear (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeNear = 39  <- corrected \nRposBothPctRuleAThreeNear (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeSigHigh = 5  <- corrected \nRposBothPctRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeSigLow = 71  <- corrected \nRposBothPctRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposBothPctRuleAThreeSigMid = 55  <- corrected \nRposBothPctRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposBothPctRuleATwo = 47  <- corrected \nRposBothPctRuleATwo (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoFar = 29  <- corrected \nRposBothPctRuleATwoFar (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoHoleFar = 36  <- corrected \nRposBothPctRuleATwoHoleFar (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoHoleNear = 70  <- corrected \nRposBothPctRuleATwoHoleNear (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoNear = 100  <- corrected \nRposBothPctRuleATwoNear (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoSigHigh = 0  <- corrected \nRposBothPctRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoSigLow = 71  <- corrected \nRposBothPctRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposBothPctRuleATwoSigMid = 38  <- corrected \nRposBothPctRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposBothPctRuleBThree = 32  <- corrected \nRposBothPctRuleBThree (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeFar = 30  <- corrected \nRposBothPctRuleBThreeFar (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeHoleFar = 32  <- corrected \nRposBothPctRuleBThreeHoleFar (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeHoleNear = --  <- corrected \nRposBothPctRuleBThreeHoleNear (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeNear = 33  <- corrected \nRposBothPctRuleBThreeNear (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeOut = 50  <- corrected \nRposBothPctRuleBThreeOut (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeSigHigh = 11  <- corrected \nRposBothPctRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeSigLow = 50  <- corrected \nRposBothPctRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposBothPctRuleBThreeSigMid = 75  <- corrected \nRposBothPctRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwo = 21  <- corrected \nRposBothPctRuleBTwo (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoFar = 26  <- corrected \nRposBothPctRuleBTwoFar (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoHoleFar = 7  <- corrected \nRposBothPctRuleBTwoHoleFar (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoHoleNear = 50  <- corrected \nRposBothPctRuleBTwoHoleNear (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoNear = --  <- corrected \nRposBothPctRuleBTwoNear (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoOut = 17  <- corrected \nRposBothPctRuleBTwoOut (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoSigHigh = 0  <- corrected \nRposBothPctRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoSigLow = 43  <- corrected \nRposBothPctRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposBothPctRuleBTwoSigMid = 46  <- corrected \nRposBothPctRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposFullPctRuleAThree = 31  <- corrected \nRposFullPctRuleAThree (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeFar = 24  <- corrected \nRposFullPctRuleAThreeFar (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeHoleFar = 27  <- corrected \nRposFullPctRuleAThreeHoleFar (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeHoleNear = 50  <- corrected \nRposFullPctRuleAThreeHoleNear (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeNear = 39  <- corrected \nRposFullPctRuleAThreeNear (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeSigHigh = 5  <- corrected \nRposFullPctRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeSigLow = 71  <- corrected \nRposFullPctRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposFullPctRuleAThreeSigMid = 55  <- corrected \nRposFullPctRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposFullPctRuleATwo = 56  <- corrected \nRposFullPctRuleATwo (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoFar = 42  <- corrected \nRposFullPctRuleATwoFar (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoHoleFar = 41  <- corrected \nRposFullPctRuleATwoHoleFar (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoHoleNear = 90  <- corrected \nRposFullPctRuleATwoHoleNear (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoNear = 100  <- corrected \nRposFullPctRuleATwoNear (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoSigHigh = 0  <- corrected \nRposFullPctRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoSigLow = 93  <- corrected \nRposFullPctRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposFullPctRuleATwoSigMid = 38  <- corrected \nRposFullPctRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposFullPctRuleBThree = 36  <- corrected \nRposFullPctRuleBThree (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeFar = 35  <- corrected \nRposFullPctRuleBThreeFar (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeHoleFar = 36  <- corrected \nRposFullPctRuleBThreeHoleFar (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeHoleNear = --  <- corrected \nRposFullPctRuleBThreeHoleNear (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeNear = 33  <- corrected \nRposFullPctRuleBThreeNear (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeOut = 50  <- corrected \nRposFullPctRuleBThreeOut (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeSigHigh = 17  <- corrected \nRposFullPctRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeSigLow = 50  <- corrected \nRposFullPctRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposFullPctRuleBThreeSigMid = 75  <- corrected \nRposFullPctRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwo = 28  <- corrected \nRposFullPctRuleBTwo (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoFar = 42  <- corrected \nRposFullPctRuleBTwoFar (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoHoleFar = 17  <- corrected \nRposFullPctRuleBTwoHoleFar (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoHoleNear = 50  <- corrected \nRposFullPctRuleBTwoHoleNear (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoNear = --  <- corrected \nRposFullPctRuleBTwoNear (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoOut = 17  <- corrected \nRposFullPctRuleBTwoOut (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoSigHigh = 0  <- corrected \nRposFullPctRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoSigLow = 86  <- corrected \nRposFullPctRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposFullPctRuleBTwoSigMid = 46  <- corrected \nRposFullPctRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThree = -0.43  <- corrected \nRposMedDiffFullRuleAThree (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThreeFar = -0.43  <- corrected \nRposMedDiffFullRuleAThreeFar (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThreeNear = -0.68  <- corrected \nRposMedDiffFullRuleAThreeNear (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThreeSigHigh = -1.14  <- corrected \nRposMedDiffFullRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThreeSigLow = 1.47  <- corrected \nRposMedDiffFullRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleAThreeSigMid = 0.03  <- corrected \nRposMedDiffFullRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwo = 0.33  <- corrected \nRposMedDiffFullRuleATwo (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwoFar = -0.13  <- corrected \nRposMedDiffFullRuleATwoFar (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwoNear = 3.09  <- corrected \nRposMedDiffFullRuleATwoNear (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwoSigHigh = -0.60  <- corrected \nRposMedDiffFullRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwoSigLow = 0.90  <- corrected \nRposMedDiffFullRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleATwoSigMid = -0.08  <- corrected \nRposMedDiffFullRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThree = -0.32  <- corrected \nRposMedDiffFullRuleBThree (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeFar = -0.36  <- corrected \nRposMedDiffFullRuleBThreeFar (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeNear = -2.06  <- corrected \nRposMedDiffFullRuleBThreeNear (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeOut = -0.02  <- corrected \nRposMedDiffFullRuleBThreeOut (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeSigHigh = -0.52  <- corrected \nRposMedDiffFullRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeSigLow = 0.52  <- corrected \nRposMedDiffFullRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBThreeSigMid = 0.80  <- corrected \nRposMedDiffFullRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwo = -0.60  <- corrected \nRposMedDiffFullRuleBTwo (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoFar = -0.25  <- corrected \nRposMedDiffFullRuleBTwoFar (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoNear = --  <- corrected \nRposMedDiffFullRuleBTwoNear (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoOut = -1.37  <- corrected \nRposMedDiffFullRuleBTwoOut (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoSigHigh = -1.36  <- corrected \nRposMedDiffFullRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoSigLow = 0.40  <- corrected \nRposMedDiffFullRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposMedDiffFullRuleBTwoSigMid = -0.15  <- corrected \nRposMedDiffFullRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThree = 0.18  <- corrected \nRposMedDiffPfaRuleAThree (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThreeFar = 0.18  <- corrected \nRposMedDiffPfaRuleAThreeFar (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThreeNear = 0.25  <- corrected \nRposMedDiffPfaRuleAThreeNear (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThreeSigHigh = -0.17  <- corrected \nRposMedDiffPfaRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThreeSigLow = 1.48  <- corrected \nRposMedDiffPfaRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleAThreeSigMid = 0.54  <- corrected \nRposMedDiffPfaRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwo = -0.15  <- corrected \nRposMedDiffPfaRuleATwo (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwoFar = -0.43  <- corrected \nRposMedDiffPfaRuleATwoFar (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwoNear = 2.96  <- corrected \nRposMedDiffPfaRuleATwoNear (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwoSigHigh = -0.81  <- corrected \nRposMedDiffPfaRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwoSigLow = 1.03  <- corrected \nRposMedDiffPfaRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleATwoSigMid = -0.38  <- corrected \nRposMedDiffPfaRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThree = 0.15  <- corrected \nRposMedDiffPfaRuleBThree (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeFar = 0.18  <- corrected \nRposMedDiffPfaRuleBThreeFar (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeNear = -0.54  <- corrected \nRposMedDiffPfaRuleBThreeNear (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeOut = 0.04  <- corrected \nRposMedDiffPfaRuleBThreeOut (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeSigHigh = -0.09  <- corrected \nRposMedDiffPfaRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeSigLow = 0.79  <- corrected \nRposMedDiffPfaRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBThreeSigMid = 1.21  <- corrected \nRposMedDiffPfaRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwo = -0.66  <- corrected \nRposMedDiffPfaRuleBTwo (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoFar = -0.49  <- corrected \nRposMedDiffPfaRuleBTwoFar (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoNear = --  <- corrected \nRposMedDiffPfaRuleBTwoNear (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoOut = -0.96  <- corrected \nRposMedDiffPfaRuleBTwoOut (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoSigHigh = -0.98  <- corrected \nRposMedDiffPfaRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoSigLow = -0.15  <- corrected \nRposMedDiffPfaRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposMedDiffPfaRuleBTwoSigMid = 0.09  <- corrected \nRposMedDiffPfaRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposMedFullRuleAThree = 2.08  <- corrected \nRposMedFullRuleAThree (numbers_roi_position.tex)
+nBsRposMedFullRuleAThreeFar = 1.76  <- corrected \nRposMedFullRuleAThreeFar (numbers_roi_position.tex)
+nBsRposMedFullRuleAThreeNear = 2.33  <- corrected \nRposMedFullRuleAThreeNear (numbers_roi_position.tex)
+nBsRposMedFullRuleAThreeSigHigh = 1.96  <- corrected \nRposMedFullRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedFullRuleAThreeSigLow = 2.44  <- corrected \nRposMedFullRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposMedFullRuleAThreeSigMid = 2.13  <- corrected \nRposMedFullRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposMedFullRuleATwo = 0.88  <- corrected \nRposMedFullRuleATwo (numbers_roi_position.tex)
+nBsRposMedFullRuleATwoFar = 0.90  <- corrected \nRposMedFullRuleATwoFar (numbers_roi_position.tex)
+nBsRposMedFullRuleATwoNear = 0.88  <- corrected \nRposMedFullRuleATwoNear (numbers_roi_position.tex)
+nBsRposMedFullRuleATwoSigHigh = 0.69  <- corrected \nRposMedFullRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposMedFullRuleATwoSigLow = 0.88  <- corrected \nRposMedFullRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposMedFullRuleATwoSigMid = 0.90  <- corrected \nRposMedFullRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposMedFullRuleBThree = 1.66  <- corrected \nRposMedFullRuleBThree (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeFar = 1.66  <- corrected \nRposMedFullRuleBThreeFar (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeNear = 2.73  <- corrected \nRposMedFullRuleBThreeNear (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeOut = 0.55  <- corrected \nRposMedFullRuleBThreeOut (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeSigHigh = 1.66  <- corrected \nRposMedFullRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeSigLow = 1.10  <- corrected \nRposMedFullRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposMedFullRuleBThreeSigMid = 1.96  <- corrected \nRposMedFullRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwo = 1.69  <- corrected \nRposMedFullRuleBTwo (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoFar = 0.90  <- corrected \nRposMedFullRuleBTwoFar (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoNear = --  <- corrected \nRposMedFullRuleBTwoNear (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoOut = 1.94  <- corrected \nRposMedFullRuleBTwoOut (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoSigHigh = 1.69  <- corrected \nRposMedFullRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoSigLow = 0.90  <- corrected \nRposMedFullRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposMedFullRuleBTwoSigMid = 1.99  <- corrected \nRposMedFullRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposMedGreRuleAThree = 1.04  <- corrected \nRposMedGreRuleAThree (numbers_roi_position.tex)
+nBsRposMedGreRuleAThreeFar = 1.04  <- corrected \nRposMedGreRuleAThreeFar (numbers_roi_position.tex)
+nBsRposMedGreRuleAThreeNear = 1.12  <- corrected \nRposMedGreRuleAThreeNear (numbers_roi_position.tex)
+nBsRposMedGreRuleAThreeSigHigh = 0.75  <- corrected \nRposMedGreRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedGreRuleAThreeSigLow = 2.56  <- corrected \nRposMedGreRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposMedGreRuleAThreeSigMid = 1.48  <- corrected \nRposMedGreRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposMedGreRuleATwo = 1.07  <- corrected \nRposMedGreRuleATwo (numbers_roi_position.tex)
+nBsRposMedGreRuleATwoFar = 0.77  <- corrected \nRposMedGreRuleATwoFar (numbers_roi_position.tex)
+nBsRposMedGreRuleATwoNear = 3.93  <- corrected \nRposMedGreRuleATwoNear (numbers_roi_position.tex)
+nBsRposMedGreRuleATwoSigHigh = 0.29  <- corrected \nRposMedGreRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposMedGreRuleATwoSigLow = 2.45  <- corrected \nRposMedGreRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposMedGreRuleATwoSigMid = 0.81  <- corrected \nRposMedGreRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposMedGreRuleBThree = 0.77  <- corrected \nRposMedGreRuleBThree (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeFar = 0.78  <- corrected \nRposMedGreRuleBThreeFar (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeNear = 0.83  <- corrected \nRposMedGreRuleBThreeNear (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeOut = 0.53  <- corrected \nRposMedGreRuleBThreeOut (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeSigHigh = 0.62  <- corrected \nRposMedGreRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeSigLow = 1.61  <- corrected \nRposMedGreRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposMedGreRuleBThreeSigMid = 2.16  <- corrected \nRposMedGreRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwo = 0.51  <- corrected \nRposMedGreRuleBTwo (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoFar = 0.73  <- corrected \nRposMedGreRuleBTwoFar (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoNear = --  <- corrected \nRposMedGreRuleBTwoNear (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoOut = 0.39  <- corrected \nRposMedGreRuleBTwoOut (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoSigHigh = 0.32  <- corrected \nRposMedGreRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoSigLow = 1.02  <- corrected \nRposMedGreRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposMedGreRuleBTwoSigMid = 1.85  <- corrected \nRposMedGreRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThree = 0.80  <- corrected \nRposMedPfaRuleAThree (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThreeFar = 0.80  <- corrected \nRposMedPfaRuleAThreeFar (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThreeNear = 0.84  <- corrected \nRposMedPfaRuleAThreeNear (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThreeSigHigh = 0.80  <- corrected \nRposMedPfaRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThreeSigLow = 0.58  <- corrected \nRposMedPfaRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposMedPfaRuleAThreeSigMid = 0.80  <- corrected \nRposMedPfaRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwo = 1.03  <- corrected \nRposMedPfaRuleATwo (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwoFar = 1.19  <- corrected \nRposMedPfaRuleATwoFar (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwoNear = 0.87  <- corrected \nRposMedPfaRuleATwoNear (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwoSigHigh = 0.91  <- corrected \nRposMedPfaRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwoSigLow = 1.02  <- corrected \nRposMedPfaRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposMedPfaRuleATwoSigMid = 1.19  <- corrected \nRposMedPfaRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThree = 0.80  <- corrected \nRposMedPfaRuleBThree (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeFar = 0.80  <- corrected \nRposMedPfaRuleBThreeFar (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeNear = 1.37  <- corrected \nRposMedPfaRuleBThreeNear (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeOut = 0.49  <- corrected \nRposMedPfaRuleBThreeOut (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeSigHigh = 0.80  <- corrected \nRposMedPfaRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeSigLow = 0.83  <- corrected \nRposMedPfaRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposMedPfaRuleBThreeSigMid = 0.78  <- corrected \nRposMedPfaRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwo = 1.43  <- corrected \nRposMedPfaRuleBTwo (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoFar = 1.19  <- corrected \nRposMedPfaRuleBTwoFar (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoNear = --  <- corrected \nRposMedPfaRuleBTwoNear (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoOut = 1.63  <- corrected \nRposMedPfaRuleBTwoOut (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoSigHigh = 1.38  <- corrected \nRposMedPfaRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoSigLow = 1.19  <- corrected \nRposMedPfaRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposMedPfaRuleBTwoSigMid = 1.66  <- corrected \nRposMedPfaRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposNumRuleAThree = 39  <- corrected \nRposNumRuleAThree (numbers_roi_position.tex)
+nBsRposNumRuleAThreeFar = 21  <- corrected \nRposNumRuleAThreeFar (numbers_roi_position.tex)
+nBsRposNumRuleAThreeHoleFar = 33  <- corrected \nRposNumRuleAThreeHoleFar (numbers_roi_position.tex)
+nBsRposNumRuleAThreeHoleNear = 6  <- corrected \nRposNumRuleAThreeHoleNear (numbers_roi_position.tex)
+nBsRposNumRuleAThreeNear = 18  <- corrected \nRposNumRuleAThreeNear (numbers_roi_position.tex)
+nBsRposNumRuleAThreeSigHigh = 21  <- corrected \nRposNumRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposNumRuleAThreeSigLow = 7  <- corrected \nRposNumRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposNumRuleAThreeSigMid = 11  <- corrected \nRposNumRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposNumRuleATwo = 32  <- corrected \nRposNumRuleATwo (numbers_roi_position.tex)
+nBsRposNumRuleATwoFar = 24  <- corrected \nRposNumRuleATwoFar (numbers_roi_position.tex)
+nBsRposNumRuleATwoHoleFar = 22  <- corrected \nRposNumRuleATwoHoleFar (numbers_roi_position.tex)
+nBsRposNumRuleATwoHoleNear = 10  <- corrected \nRposNumRuleATwoHoleNear (numbers_roi_position.tex)
+nBsRposNumRuleATwoNear = 8  <- corrected \nRposNumRuleATwoNear (numbers_roi_position.tex)
+nBsRposNumRuleATwoSigHigh = 5  <- corrected \nRposNumRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposNumRuleATwoSigLow = 14  <- corrected \nRposNumRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposNumRuleATwoSigMid = 13  <- corrected \nRposNumRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposNumRuleBThree = 28  <- corrected \nRposNumRuleBThree (numbers_roi_position.tex)
+nBsRposNumRuleBThreeFar = 23  <- corrected \nRposNumRuleBThreeFar (numbers_roi_position.tex)
+nBsRposNumRuleBThreeHoleFar = 28  <- corrected \nRposNumRuleBThreeHoleFar (numbers_roi_position.tex)
+nBsRposNumRuleBThreeHoleNear = 0  <- corrected \nRposNumRuleBThreeHoleNear (numbers_roi_position.tex)
+nBsRposNumRuleBThreeNear = 3  <- corrected \nRposNumRuleBThreeNear (numbers_roi_position.tex)
+nBsRposNumRuleBThreeOut = 2  <- corrected \nRposNumRuleBThreeOut (numbers_roi_position.tex)
+nBsRposNumRuleBThreeSigHigh = 18  <- corrected \nRposNumRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposNumRuleBThreeSigLow = 2  <- corrected \nRposNumRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposNumRuleBThreeSigMid = 8  <- corrected \nRposNumRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposNumRuleBTwo = 43  <- corrected \nRposNumRuleBTwo (numbers_roi_position.tex)
+nBsRposNumRuleBTwoFar = 19  <- corrected \nRposNumRuleBTwoFar (numbers_roi_position.tex)
+nBsRposNumRuleBTwoHoleFar = 29  <- corrected \nRposNumRuleBTwoHoleFar (numbers_roi_position.tex)
+nBsRposNumRuleBTwoHoleNear = 14  <- corrected \nRposNumRuleBTwoHoleNear (numbers_roi_position.tex)
+nBsRposNumRuleBTwoNear = 0  <- corrected \nRposNumRuleBTwoNear (numbers_roi_position.tex)
+nBsRposNumRuleBTwoOut = 24  <- corrected \nRposNumRuleBTwoOut (numbers_roi_position.tex)
+nBsRposNumRuleBTwoSigHigh = 23  <- corrected \nRposNumRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposNumRuleBTwoSigLow = 7  <- corrected \nRposNumRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposNumRuleBTwoSigMid = 13  <- corrected \nRposNumRuleBTwoSigMid (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThree = 62  <- corrected \nRposPfaPctRuleAThree (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeFar = 57  <- corrected \nRposPfaPctRuleAThreeFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeHoleFar = 55  <- corrected \nRposPfaPctRuleAThreeHoleFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeHoleNear = 100  <- corrected \nRposPfaPctRuleAThreeHoleNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeNear = 67  <- corrected \nRposPfaPctRuleAThreeNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeSigHigh = 38  <- corrected \nRposPfaPctRuleAThreeSigHigh (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeSigLow = 100  <- corrected \nRposPfaPctRuleAThreeSigLow (numbers_roi_position.tex)
+nBsRposPfaPctRuleAThreeSigMid = 82  <- corrected \nRposPfaPctRuleAThreeSigMid (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwo = 47  <- corrected \nRposPfaPctRuleATwo (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoFar = 29  <- corrected \nRposPfaPctRuleATwoFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoHoleFar = 36  <- corrected \nRposPfaPctRuleATwoHoleFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoHoleNear = 70  <- corrected \nRposPfaPctRuleATwoHoleNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoNear = 100  <- corrected \nRposPfaPctRuleATwoNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoSigHigh = 0  <- corrected \nRposPfaPctRuleATwoSigHigh (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoSigLow = 71  <- corrected \nRposPfaPctRuleATwoSigLow (numbers_roi_position.tex)
+nBsRposPfaPctRuleATwoSigMid = 38  <- corrected \nRposPfaPctRuleATwoSigMid (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThree = 57  <- corrected \nRposPfaPctRuleBThree (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeFar = 61  <- corrected \nRposPfaPctRuleBThreeFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeHoleFar = 57  <- corrected \nRposPfaPctRuleBThreeHoleFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeHoleNear = --  <- corrected \nRposPfaPctRuleBThreeHoleNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeNear = 33  <- corrected \nRposPfaPctRuleBThreeNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeOut = 50  <- corrected \nRposPfaPctRuleBThreeOut (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeSigHigh = 39  <- corrected \nRposPfaPctRuleBThreeSigHigh (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeSigLow = 100  <- corrected \nRposPfaPctRuleBThreeSigLow (numbers_roi_position.tex)
+nBsRposPfaPctRuleBThreeSigMid = 88  <- corrected \nRposPfaPctRuleBThreeSigMid (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwo = 23  <- corrected \nRposPfaPctRuleBTwo (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoFar = 26  <- corrected \nRposPfaPctRuleBTwoFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoHoleFar = 7  <- corrected \nRposPfaPctRuleBTwoHoleFar (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoHoleNear = 57  <- corrected \nRposPfaPctRuleBTwoHoleNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoNear = --  <- corrected \nRposPfaPctRuleBTwoNear (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoOut = 21  <- corrected \nRposPfaPctRuleBTwoOut (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoSigHigh = 0  <- corrected \nRposPfaPctRuleBTwoSigHigh (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoSigLow = 43  <- corrected \nRposPfaPctRuleBTwoSigLow (numbers_roi_position.tex)
+nBsRposPfaPctRuleBTwoSigMid = 54  <- corrected \nRposPfaPctRuleBTwoSigMid (numbers_roi_position.tex)
 
 == Run (lines below depend on the run: date, raw or derived branch, timings, paths) ==
-run: 2026-12-17 19:24, MATLAB 9.14.0.2206163 (R2023a)
+run: 2026-12-18 00:49, MATLAB 9.14.0.2206163 (R2023a)
 step 2 branch: DERIVED FILE. Raw data not available: 18 of 18 .dat files missing in data (first missing: meas_MID00570_FID02828_pulseq.dat).
   To reconstruct from raw data, place the 18 .dat files listed in this script (also in code/reconstruct_all.m) in data or set the environment variable VSMSI_RAW_DIR to their folder.
-step 3 paired-test run times (paired_bootstrap_tests.m, including its simulations): tracked maps 11 s, corrected maps 16 s
-step 3 statistics run times: tracked maps 173 s, corrected maps 169 s (temporary folders tpfbc4c6cd_cf1c_4846_a148_0752d05e299c_binshift_uncorrected, tp06353ede_a330_4b22_b869_ed2dfdcc1f4c_binshift_corrected in tempdir)
-hash check covered 17 files: results
+step 3 paired-test run times (paired_bootstrap_tests.m, including its simulations): tracked maps 12 s, corrected maps 11 s
+step 3 statistics run times: tracked maps 172 s, corrected maps 145 s (temporary folders tp45c9edf4_d316_48ad_842b_1144ac7fd061_binshift_uncorrected, tpddbfe247_e3be_4a9c_aecd_2f19cce2ca3d_binshift_corrected in tempdir)
+hash check covered 22 files: results, data/*.mat, paired-test outputs
 sha256 6d7ab669aab773a75044631320dd7e948fea23c792c08df8e11e0eb5f10795d2 results/numbers.tex (same after the run: yes)
 sha256 07c3c15f27512907569af414dcea9e22eda50cd0d61c3db4bfa2859f1e95c95e results/numbers_paired_tests.tex (same after the run: yes)
+sha256 e498df7ce6ff028f4dabbf32afa8e17b12b7487deddeeb8ff4868d1260f513ee results/numbers_roi_position.tex (same after the run: yes)
 sha256 62a9fac4e891deeb0d1126b6c63d208be0acf649c12842de532e333ae5ffc619 data/T2MAP_and_img4i_native100.mat (same after the run: yes)
-total run time: 379 s
+sha256 bd9b0191dd80384671451e751de5883e28fcb733f0a00da160131a204ae257ed data/T2MAP_and_img4i_native100_binshift.mat (same after the run: yes)
+regression: all 102 pre-existing numbers_binshift.tex macro names and values unchanged: yes
+total run time: 366 s
 derived file size: data/binshift_bins_echo1.mat 7.27 MB
 derived file size: data/T2MAP_and_img4i_native100_binshift.mat 2.89 MB

@@ -131,6 +131,12 @@ SHA-256 of every file in `results/` and of the map files in `data/` is the same 
 tracked maps it must reproduce the tracked `numbers_paired_tests.tex` and `paired_tests_results.txt` exactly (added after
 review, 2026-12-17).
 
+Step 3b (2026-12-18). Run the unchanged `rev_roi_position_sensitivity.m` in each temporary statistics tree, using
+that tree's maps and forward calibration slopes (`FAR`). The tracked run must reproduce every macro and every byte
+of `results/numbers_roi_position.tex`. Step 4 exports all corrected counterparts, flags identical formatted
+values (including geometry and GRE-only results) in the comparison table and checks all existing bin-shift macros
+in the output folder before replacing the file.
+
 Step 4, outputs (`output/results/`, git-ignored; reference copies in `results/`). `binshift_results.txt`: settings, per-file slopes, decision, sensitivities,
 regression checks, the table of uncorrected (reference `results/numbers.tex`) and corrected (temporary run) values, the per-ROI
 SOS slopes and LOOCV RMSE at full precision, and the list of macros with their sources; the last section depends on the

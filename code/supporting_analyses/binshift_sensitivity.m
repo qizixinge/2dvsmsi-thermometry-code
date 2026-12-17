@@ -16,6 +16,8 @@
 %           the unchanged paired cluster-bootstrap tests (paired_bootstrap_tests.m) are then run in the same temporary
 %           copies; the run on the tracked maps must reproduce the tracked numbers_paired_tests.tex and
 %           paired_tests_results.txt (added 2026-12-17 after review, with more corrected macros in step 4);
+%   Step 3b repeats the near-rod ROI-position analysis with each copy's maps and forward calibration slopes (FAR).
+%           The tracked maps must reproduce results/numbers_roi_position.tex byte for byte.
 %   Step 4  writes output/results/binshift_results.txt (settings, per-file slopes, decision, uncorrected vs corrected
 %           table, regression checks) and output/results/numbers_binshift.tex (\nBs... macros) (project.results);
 %           reference copies are in results/.
@@ -37,6 +39,8 @@ paired_ref = refdir;                                          % reference output
 PAIRED_SCRIPT = 'paired_bootstrap_tests.m';                   % unchanged paired cluster-bootstrap tests
 OUT_TXT = fullfile(outdir,'binshift_results.txt');
 OUT_TEX = fullfile(outdir,'numbers_binshift.tex');
+previous = containers.Map('KeyType','char','ValueType','char');
+if isfile(OUT_TEX), previous = binshift_read_macros(OUT_TEX); end
 SCRIPT_NAME = 'code/supporting_analyses/binshift_sensitivity.m';
 TRACKED_MAPS = fullfile(project.data,'T2MAP_and_img4i_native100.mat');
 BINS_FILE = fullfile(project.data,'binshift_bins_echo1.mat');
@@ -65,7 +69,7 @@ shift_max_px = fmax/P.bw_px_hz;  shift_max_mm = shift_max_px*px_mm;
 raw_names = [files_pfa files_full];
 raw_ok = cellfun(@(f) isfile(fullfile(project.raw,f)), raw_names);
 PAIRED_FILES = {fullfile(paired_ref,'numbers_paired_tests.tex'), fullfile(paired_ref,'paired_tests_results.txt')};
-hash0 = hash_list(watch_dirs, [{TRACKED_MAPS, BINS_FILE, MAPS_FILE}, PAIRED_FILES]);
+hash0 = hash_list(watch_dirs, project.data, PAIRED_FILES);
 written = {};                                                 % derived files written in this run
 
 L{end+1} = 'Bin-shift sensitivity analysis (specification: see the header of the script)';
@@ -185,8 +189,6 @@ if all(raw_ok)
         write_lines(OUT_TXT, [L, {''}, RUN]);
         error('binshift:BinsRegression','The reconstructed bin images differ from %s (max %g). Fix: find out why before using the derived file.', BINS_FILE, d);
     end
-    maps_tmp = [tempname '_binshift_maps.mat'];
-    save_maps(maps_tmp, reconS, files_pfa, files_full, S_SIGN, P.freq_hz);
     if isfile(MAPS_FILE)
         D = load(MAPS_FILE);
         for i = 1:4
@@ -199,7 +201,7 @@ if all(raw_ok)
         end
         assert(D.binshift_s == S_SIGN,'binshift:MapsSign','%s holds s = %+d but the sign test gives %+d. Fix: delete it and rerun with raw data.',MAPS_FILE,D.binshift_s,S_SIGN);
     else
-        copyfile(maps_tmp, MAPS_FILE);
+        save_maps(MAPS_FILE, reconS, files_pfa, files_full, S_SIGN, P.freq_hz);
         written{end+1} = MAPS_FILE;
         RUN{end+1} = 'data/T2MAP_and_img4i_native100_binshift.mat written in this run';
     end
@@ -209,7 +211,6 @@ if all(raw_ok)
         GE.mean, GE.ci, sum(GE.nsame), GE.kp_meanabs, yesno(GE.determined));
     RUN{end+1} = sprintf('raw-data-only check, corrected bin images (s = %+d): mean k %+.4f, 95%% interval [%+.4f, %+.4f] (near 0 if the sign is right; follows from the shift, not independent)', ...
         S_SIGN, GA.mean, GA.ci);
-    maps_for_stats = maps_tmp;
     L{end+1} = sprintf('corrected maps (s = %+d, shift applied to the readout k-space of every bin before the inverse FFT/POCS) reconstructed from raw data;', S_SIGN);
     L{end+1} = 'they equal data/T2MAP_and_img4i_native100_binshift.mat (checked when raw data are available).';
 else
@@ -223,14 +224,30 @@ else
     end
     D = load(MAPS_FILE, 'binshift_s');
     assert(D.binshift_s == S_SIGN,'binshift:MapsSign','%s holds s = %+d but the sign test gives %+d. Fix: rebuild it with raw data.',MAPS_FILE,D.binshift_s,S_SIGN);
-    maps_for_stats = MAPS_FILE;
     L{end+1} = sprintf('corrected maps (s = %+d, shift applied to the readout k-space of every bin before the inverse FFT/POCS) read from', S_SIGN);
     L{end+1} = 'data/T2MAP_and_img4i_native100_binshift.mat (raw data not available in this run).';
 end
 
 %% ---- step 3: statistics in temporary copies ---------------------------------------------------------------
 st0 = binshift_run_statistics(project, TRACKED_MAPS, 'uncorrected', PAIRED_SCRIPT);
-stS = binshift_run_statistics(project, maps_for_stats, 'corrected', PAIRED_SCRIPT);
+stS = binshift_run_statistics(project, MAPS_FILE, 'corrected', PAIRED_SCRIPT);
+
+% Step 3b: keep the two FAR calibrations with the maps that produced them.
+roi0 = binshift_run_roi_position(project, st0, TRACKED_MAPS);
+roiS = binshift_run_roi_position(project, stS, MAPS_FILE);
+roi_ref = fullfile(refdir,'numbers_roi_position.tex');
+Rref = binshift_read_macros(roi_ref);
+R0 = binshift_read_macros(roi0.tex);
+RS = binshift_read_macros(roiS.tex);
+roi_keys = keys(Rref);
+same_roi_text = strcmp(binshift_sha256(roi_ref),binshift_sha256(roi0.tex));
+assert(~isempty(roi_keys) && isequal(roi_keys,keys(R0)) && isequal(roi_keys,keys(RS)) && ...
+    numel(roi_keys) == count(fileread(roi_ref),'\newcommand'), 'binshift:RoiNames', ...
+    'ROI macro sets differ or are incomplete. Fix: compare both temporary files with %s and check binshift_read_macros.',roi_ref);
+ndiff_roi = nnz(cellfun(@(k) ~strcmp(Rref(k),R0(k)),roi_keys));
+assert(ndiff_roi == 0 && same_roi_text,'binshift:RoiRegression', ...
+    'Tracked ROI regression failed (%d macros differ, identical text: %s). Fix: compare %s with %s, including line endings and FAR inputs.', ...
+    ndiff_roi,yesno(same_roi_text),roi0.tex,roi_ref);
 RUN{end+1} = sprintf('step 3 paired-test run times (%s, including its simulations): tracked maps %.0f s, corrected maps %.0f s', PAIRED_SCRIPT, st0.paired_seconds, stS.paired_seconds);
 same_paired = cellfun(@(a,b) strcmp(strrep(fileread(a),char(13),''), strrep(fileread(b),char(13),'')), {st0.paired_tex, st0.paired_txt}, PAIRED_FILES);
 [~, w0] = fileparts(st0.work);  [~, w1] = fileparts(stS.work);
@@ -241,7 +258,7 @@ MS = binshift_read_macros(stS.numbers);
 kr = keys(Mref);
 ndiff0 = sum(cellfun(@(k) ~isKey(M0,k) || ~strcmp(M0(k),Mref(k)), kr)) + sum(~isKey(Mref,keys(M0)));
 same_text = strcmp(strrep(fileread(st0.numbers),char(13),''), strrep(fileread(fullfile(refdir,'numbers.tex')),char(13),''));
-hash1 = hash_list(watch_dirs, [{TRACKED_MAPS, BINS_FILE, MAPS_FILE}, PAIRED_FILES]);
+hash1 = hash_list(watch_dirs, project.data, PAIRED_FILES);
 [hash_ok, hash_msg] = compare_hashes(hash0, hash1, written, project.root);
 L{end+1} = '';
 L{end+1} = '== Step 3: statistics (unchanged code/statistics_analysis_final.m, temporary copies, outputs redirected) ==';
@@ -255,8 +272,12 @@ end
 L{end+1} = sprintf('corrected maps: %d of %d non-timing macros of numbers.tex change', nchg, nnt);
 L{end+1} = sprintf('regression: unchanged %s run on the tracked maps (same archived draws and seeds) vs the tracked numbers_paired_tests.tex: identical %s; vs paired_tests_results.txt: identical %s', ...
     PAIRED_SCRIPT, yesno(same_paired(1)), yesno(same_paired(2)));
+L{end+1} = sprintf('regression: tracked maps vs numbers_roi_position.tex: %d of %d macros differ; file text identical (byte for byte): %s', ...
+    ndiff_roi,numel(roi_keys),yesno(same_roi_text));
+L{end+1} = sprintf('regression: ROI input map SHA-256 and forward slopes match each temporary statistics run (PFA-SOS, Full-SOS): yes; uncorrected %s, corrected %s', ...
+    mat2str(roi0.mfwd,17),mat2str(roiS.mfwd,17));
 L{end+1} = sprintf('tracked results, figures and data/ map files unchanged by the run (SHA-256 before = after): %s', yesno(hash_ok));
-RUN{end+1} = sprintf('hash check covered %d files: %s', numel(hash0), strjoin(cellfun(@(d) rel(d, project.root), watch_dirs, 'UniformOutput', false),', '));
+RUN{end+1} = sprintf('hash check covered %d files: %s, data/*.mat, paired-test outputs', numel(hash0), strjoin(cellfun(@(d) rel(d, project.root), watch_dirs, 'UniformOutput', false),', '));
 RUN = [RUN, hash_msg];
 if ndiff0 ~= 0 || ~hash_ok || ~all(same_paired)
     write_lines(OUT_TXT, [L, {''}, RUN]);
@@ -346,7 +367,6 @@ L{end+1} = sprintf('    correction (only the conversion slope changes), so they 
 L{end+1} = 'analyses NOT recomputed by this script (their macro files are not regenerated):';
 L{end+1} = '  numbers_snr.tex      rev_pseudoreplica.m / rev_pseudoreplica_analysis.m / rev_write_dependence_summary.m: pseudo-replicas reconstructed';
 L{end+1} = '                       from raw data with the uncorrected pipeline and the tracked maps -> depends on the 2DVSMSI reconstruction, not corrected.';
-L{end+1} = '  numbers_roi_position.tex  rev_roi_position_sensitivity.m: reads data/T2MAP_and_img4i_native100.mat (T2MAPsos) and FAR -> depends on the maps, not corrected.';
 L{end+1} = '  numbers_gre_residual.tex  rev_gre_timepoint_residual.m: GRE phase and the GRE coefficients ALPHA_PAPER only -> no 2DVSMSI input.';
 L{end+1} = '  numbers_gre_sensitivity.tex  rev_gre_calibration_sensitivity.m: GRE phase, ROIs and probe temperatures only -> no 2DVSMSI input.';
 ag = {'nAlphaGreI','nAlphaGreII','nAlphaGreIII','nAlphaGreIV'};
@@ -373,6 +393,27 @@ for v = 1:2
     MAC = addmac(MAC,['RmseChangeRoi' vw{v}],roiN{ir},sprintf('step 4: ROI of that RMSE change (%s)',vk{v}));
 end
 L{end+1} = '';
+L{end+1} = '== Near-rod ROI-position sensitivity (rev_roi_position_sensitivity.m, numbers_roi_position.tex) ==';
+L{end+1} = 'Each run uses its own T2MAPsos and FAR. Identical compares the formatted values, including -- for empty groups.';
+L{end+1} = sprintf('%-38s %-36s %-12s %-12s %s','macro','source macro','uncorrected','corrected','identical');
+for i = 1:numel(roi_keys)
+    k = roi_keys{i};  u = R0(k);  cv = RS(k);
+    identical = strcmp(u,cv);
+    if startsWith(k,{'nRoi','nGre','nRposNum','nRposMedGre'})
+        assert(identical,'binshift:RoiInvariant', ...
+            'Map-independent macro %s changed. Fix: check the geometry, candidate groups and GRE inputs in both copies.',k);
+    end
+    MAC = addmac(MAC,k(2:end),cv,sprintf('corrected \\%s (numbers_roi_position.tex)',k));
+    L{end+1} = sprintf('%-38s %-36s %-12s %-12s %s',MAC(end).name,k,u,cv,yesno(identical)); %#ok<SAGROW>
+end
+% Compare before opening the existing file for writing.
+for key = keys(previous)
+    k = key{1};  hit = strcmp({MAC.name},k);
+    assert(any(hit) && strcmp(MAC(hit).val,previous(k)),'binshift:PreviousMacro', ...
+        'Existing macro %s missing or changed. Fix: check the source and formatting against %s before regenerating.',k,OUT_TEX);
+end
+RUN{end+1} = sprintf('regression: all %d pre-existing numbers_binshift.tex macro names and values unchanged: yes',previous.Count);
+L{end+1} = '';
 L{end+1} = '== Macros written to numbers_binshift.tex (name = value  <- source) ==';
 for i = 1:numel(MAC)
     L{end+1} = sprintf('%s = %s  <- %s', MAC(i).name, MAC(i).val, MAC(i).src); %#ok<SAGROW>
@@ -383,7 +424,7 @@ for tries = 1:5, if fid > 0, break; end, pause(1); fid = fopen(OUT_TEX,'w'); end
 assert(fid > 0,'binshift:Fopen','Cannot open %s. Fix: close the file or wait for the sync client.',OUT_TEX);
 fprintf(fid,'%% GENERATED by %s; do not edit.\n', SCRIPT_NAME);
 fprintf(fid,'%% Bin-shift sensitivity analysis: sign test (Sign*), sequence constants (BwPx, PxMm, MaxBinKhz, MaxShiftPx/Mm),\n');
-fprintf(fid,'%% results with the per-bin readout shift corrected (nBs + name of the uncorrected macro in numbers.tex), and the largest\n');
+fprintf(fid,'%% results with the per-bin readout shift corrected (nBs + name of the original statistics, paired-test or ROI-position macro), and the largest\n');
 fprintf(fid,'%% per-ROI SOS changes (SlopeChangeMax/Roi, RmseChangeMax/Roi).  Every value is listed in binshift_results.txt.\n');
 for i = 1:numel(MAC)
     fprintf(fid,'\\newcommand{\\%s}{%s}\n', MAC(i).name, MAC(i).val);
@@ -464,10 +505,12 @@ end
 assert(numel(P) == 3,'binshift:Paired','Expected 3 tests in %s, found %d. Fix: check the paired-test output format.',file,numel(P));
 end
 
-function H = hash_list(dirs, files)
+function H = hash_list(dirs, data, files)
+maps = dir(fullfile(data,'*.mat'));
+files = [files, fullfile(data,{maps.name})];
 H = struct('file',{},'hash',{});
 for i = 1:numel(dirs)
-    d = dir(dirs{i});
+    d = dir(fullfile(dirs{i},'**','*'));
     for j = 1:numel(d)
         if d(j).isdir, continue; end
         f = fullfile(d(j).folder,d(j).name);  H(end+1) = struct('file',f,'hash',binshift_sha256(f)); %#ok<AGROW>
@@ -493,7 +536,7 @@ for i = 1:numel(H1)
     end
 end
 for i = 1:numel(H0)
-    if contains(H0(i).file,'T2MAP_and_img4i_native100.mat') || endsWith(H0(i).file,'numbers.tex') || endsWith(H0(i).file,'numbers_paired_tests.tex')
+    if contains(H0(i).file,'T2MAP_and_img4i_native100') || endsWith(H0(i).file,'numbers_roi_position.tex') || endsWith(H0(i).file,'numbers.tex') || endsWith(H0(i).file,'numbers_paired_tests.tex')
         j = strcmp(f1, H0(i).file);
         msg{end+1} = sprintf('sha256 %s %s (same after the run: %s)', H0(i).hash, rel(H0(i).file, root), yesno(any(j) && strcmp(H1(j).hash, H0(i).hash))); %#ok<AGROW>
     end
@@ -503,7 +546,7 @@ end
 function MAC = addmac(MAC, name, val, src)
 name = ['nBs' name];
 assert(~isempty(regexp(name,'^n[A-Za-z]+$','once')),'binshift:MacroName','Macro name %s must be letters only. Fix: spell digits out.',name);
-assert(~any(strcmp({MAC.name},name)),'binshift:MacroDup','Duplicate macro %s.',name);
+assert(~any(strcmp({MAC.name},name)),'binshift:MacroDup','Duplicate macro %s. Fix: check the source macro lists for collisions.',name);
 assert(~isempty(val) && ~any(strcmpi(val,{'NaN','Inf','-Inf'})),'binshift:MacroVal','Macro %s has no finite value. Fix: check its source.',name);
 MAC(end+1) = struct('name',name,'val',val,'src',src);
 end
