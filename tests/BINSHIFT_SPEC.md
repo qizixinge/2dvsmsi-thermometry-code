@@ -90,7 +90,7 @@ the 12-13 report; k negative corresponds to s = +1.
 
 ### 7 How the result is used
 This step only answers whether the direction can be determined. The manuscript, the private repository and the tracked
-results are not changed; how the manuscript is written once the direction is known is for the user to decide.
+results are not changed; how the manuscript is written once the direction is known is for the authors to decide.
 
 ## Part B. Reproducible analysis in this repository (`code/supporting_analyses/binshift_sensitivity.m`)
 
