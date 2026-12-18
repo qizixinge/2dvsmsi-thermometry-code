@@ -1,0 +1,10 @@
+calibration_figures.m, 2026-12-18 19:46, MATLAB 9.14.0.2206163 (R2023a)
+numbers.tex of the temporary run equals the selected numbers.tex: yes
+Fig4_calibration_SOS.png     patched   3387x2404  same size as tracked file, 60826 of 8142348 pixels differ (0.747%), largest difference 255 grey levels
+Fig5_dT_maps.png             unpatched 3309x1012  same size as tracked file, 0 of 3348708 pixels differ (0.000%), largest difference 0 grey levels
+FigS1_calibration_MIP.png    patched   3387x1703  same size as tracked file, 26989 of 5768061 pixels differ (0.468%), largest difference 255 grey levels
+FigS2_absolute_T_maps.png    unpatched 3309x1012  same size as tracked file, 0 of 3348708 pixels differ (0.000%), largest difference 0 grey levels
+FigS3_bland_altman.png       unpatched 4472x1326  same size as tracked file, 6 of 5929872 pixels differ (0.000%), largest difference 1 grey levels
+dt2mapA.png                  unpatched 1261x1010  same size as tracked file, 0 of 1273610 pixels differ (0.000%), largest difference 0 grey levels
+dt2mapB.png                  unpatched 1261x1010  same size as tracked file, 0 of 1273610 pixels differ (0.000%), largest difference 0 grey levels
+prfmap.png                   unpatched 1231x1040  same size as tracked file, 0 of 1280240 pixels differ (0.000%), largest difference 0 grey levels

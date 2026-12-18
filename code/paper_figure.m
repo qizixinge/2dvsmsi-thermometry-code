@@ -20,7 +20,7 @@
 %   the metal (rows 46-96) because of the susceptibility artefact; that is NOT
 %   the rod.
 %
-% Writes five PNG/PDF pairs to project.figures (output/figures); the manuscript
+% Writes five PNG/PDF pairs to project.figures; the manuscript
 % uses the PNG files.
 
 clear; close all;
@@ -30,7 +30,7 @@ cd(project.code);
 OUT_DIR = project.figures;
 TP = 3;     % time point of the illustrated images (= TP_CMP of statistics_analysis_final.m)
 
-S1 = load(fullfile(project.data,'T2MAP_and_img4i_native100.mat'), 'img4i','img4isos','reconstruction_frame');
+S1 = load(project.variant.map, 'img4i','img4isos','reconstruction_frame');
 R  = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'));
 geometry = analysis_geometry(R,S1.reconstruction_frame);
 C2D = geometry.pfa_roi;
@@ -83,10 +83,37 @@ for f = 1:numel(files)
     set(ax,'Position',[0 0 1 1],'DataAspectRatio',[1 1 1]);
     set(fig,'Color','black','InvertHardcopy','off','PaperUnits','inches', ...
         'PaperPosition',[0 0 4.2 4.2],'PaperSize',[4.2 4.2]);
-    print(fig,fullfile(OUT_DIR,nm),'-dpng','-r300');
+    png=fullfile(OUT_DIR,nm);
+    print(fig,png,'-dpng','-r300');
+    resolve_pixel_ties(png,size(im,2));
     print(fig,fullfile(OUT_DIR,strrep(nm,'.png','.pdf')),'-dpdf','-painters');
     close(fig);
     fprintf('wrote %s\n', nm);
 end
 
 function s = roman(k), r = {'I','II','III','IV'}; s = r{k}; end
+
+function resolve_pixel_ties(file,n)
+% The 300 dpi raster has a one-pixel horizontal margin at each edge.
+% At a native boundary exactly halfway between two voxel centres, MATLAB
+% renderers can pick different neighbours. Break ties symmetrically toward
+% the field centre, using the same render's voxel interiors (same window).
+% This only applies to the unannotated grayscale part of the raster.
+rgb=imread(file);
+assert(isequal(size(rgb),[1260 1260 3]),'Check the display and 4.2 inch panel export at 300 dpi.');
+width=size(rgb,2)-2;
+numerator=(1:2:2*width-1)*n;
+tie=find(mod(numerator,2*width)==0);
+boundary=numerator(tie)/(2*width);
+voxel=boundary+(boundary<n/2);
+centre=round(1.5+(voxel-0.5)*width/n);
+cols=tie+1;
+samples=rgb(:,[cols centre],:);
+assert(isequal(samples(:,:,1),samples(:,:,2),samples(:,:,3)), ...
+    'Check panel geometry: a sampling boundary intersects an annotation.');
+if ~isequal(rgb(:,cols,:),rgb(:,centre,:))
+    rgb(:,cols,:)=rgb(:,centre,:);
+    ppm=round(300/0.0254);
+    imwrite(rgb,file,'ResolutionUnit','meter','XResolution',ppm,'YResolution',ppm);
+end
+end

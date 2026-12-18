@@ -1,6 +1,8 @@
 # 2DVSMSI thermometry near a titanium rod: analysis code and derived data
 
-Code and derived data that reproduce the numbers and figures of
+The main analysis corrects the readout displacement of each frequency bin before reconstruction. For example, the overall error across four separately calibrated regions is 0.62 °C for partial Fourier with sum-of-squares combination (PFA-SOS), versus 0.64 °C in the first, uncorrected analysis. Run `paper_results` from the derived data to regenerate the statistics and figures.
+
+This repository accompanies the study described in
 
 > S. Li, F. Wang, S. Gao, "T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study," preprint, arXiv:2612.10257, 2026 (https://arxiv.org/abs/2612.10257).
 
@@ -8,24 +10,17 @@ The study is a phantom proof of concept: one agar phantom with one titanium rod 
 
 This repository contains only what is needed to reproduce the reported results: no manuscript sources and no figures. Figures are regenerated into a git-ignored folder.
 
-## Raw data are not included
+## Which inputs do I need?
 
-The raw Siemens k-space files (`meas_MID*.dat`, about 1.5 GB) are **not** in this repository. As stated in the paper, they are available from the corresponding author on reasonable request. Everything downstream of the reconstruction runs from the derived data in `data/`:
+The raw Siemens k-space files (`meas_MID*.dat`, about 1.5 GB for the main scans) are available from the corresponding author on reasonable request. The repository contains derived data and de-identified GRE images.
 
-| Step | Needs raw `.dat`? |
+| Task | Inputs beyond this repository |
 |---|---|
-| Statistics, calibration, LOOCV, bootstrap, Bland-Altman, temperature maps, Figs. 4-5 and S1-S4 (`statistics_analysis_final.m`) | no |
-| Image panels of Fig. 3 and Fig. S5 (`paper_figure.m`) | no |
-| GRE supporting analyses (`rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m`) | no |
-| ROI position sensitivity (`rev_roi_position_sensitivity.m`) | no |
-| Paired bootstrap tests (`paired_bootstrap_tests.m`) | no |
-| Bin-shift sensitivity (`binshift_sensitivity.m`) | no (uses `data/binshift_bins_echo1.mat` and `data/T2MAP_and_img4i_native100_binshift.mat`; with raw data it also repeats the reconstruction) |
-| Probe temperatures from the fluoroptic log (`build_probe_temperatures.m`) | no |
-| Python verification (`tests/verify_statistics.py`) and MATLAB POCS tests | no |
-| GRE phase import (`reconstruct_all.m`, Part B) | no (uses the de-identified DICOM files in `data/`) |
-| Reconstruction and T2 fitting (`reconstruct_all.m`, Part A), pseudo-replica SNR (`rev_pseudoreplica*.m`, `rev_write_dependence_summary.m`), `rev_verify_recon.m` | **yes** |
-
-Put raw files into `data/` or point `VSMSI_RAW_DIR` to their folder.
+| Both analyses, including calibration, leave-one-out errors, signal-to-noise ratio (SNR) from stored summaries, paired tests, region of interest (ROI) positions and figures | None |
+| Independent statistics and midpoint checks, synthetic reconstruction tests, sequence field of view and GRE import check | None |
+| Reconstruct the main scans, repeat with the opposite correction or check displacement direction using receive coils | 18 main acquisitions in `data/` or `VSMSI_RAW_DIR` |
+| Rebuild the SNR summary | Main acquisitions for the noise model and simulations |
+| Rebuild the repeated-block summary | Nine additional 2b files and their sequence in `VSMSI_RAW2B`. Keep the main files available for the reconstruction check. |
 
 ## Requirements
 
@@ -35,44 +30,25 @@ Put raw files into `data/` or point `VSMSI_RAW_DIR` to their folder.
 
 ## Quick start
 
-From the repository root, in MATLAB, one script at a time:
+Run from the repository root in a fresh MATLAB session with a display.
 
 ```matlab
 addpath code
-run code/statistics_analysis_final.m                            % figures, statistics_results_final.txt/.mat, numbers.tex
-run code/supporting_analyses/rev_gre_timepoint_residual.m       % numbers_gre_residual.tex
-run code/supporting_analyses/rev_gre_calibration_sensitivity.m  % numbers_gre_sensitivity.tex
-run code/supporting_analyses/rev_roi_position_sensitivity.m     % numbers_roi_position.tex (needs statistics_results_final.mat)
-run code/supporting_analyses/paired_bootstrap_tests.m           % paired_tests_results.txt, numbers_paired_tests.tex (needs statistics_results_final.mat)
-run code/supporting_analyses/binshift_sensitivity.m             % binshift_results.txt, numbers_binshift.tex (about 7 min)
-run code/paper_figure.m                                         % Fig. 3 and Fig. S5 panels
+paper_results
 ```
 
-then in a shell:
+The default is `corrected`. To reproduce the first analysis, start a new session at the root and run `setenv('VSMSI_VARIANT','uncorrected')` before the same commands. [Reproduction instructions](REPRODUCIBILITY.md#run-both-analyses-from-derived-data) give the full command sequence, including checks and macro export.
 
-```bash
-py -3.12 -I tests/verify_statistics.py     # independent check of the MATLAB results
-py -3.12 -I tests/verify_binshift_sign.py --results output/results   # independent check of the bin-shift sign test
-```
-
-It prints "PASS: 194 independently recomputed checks + 15 consistency checks" (current counts): the first group recomputes values from the inputs (probe temperatures of all 27 acquisition windows from the 1 Hz log, per-ROI and common-coefficient LOOCV, slopes, R², bootstrap intervals, in-sample SDs, B0 and echo times from the DICOM header, triple-collocation (Grubbs-type) error variances and Deming slopes, the same-time-point comparison, the remote-PRF calibration, the ROI II position sensitivity, the near-rod ROI position sensitivity around both rod ends (two rule sets), the repeated-PFA precision and the ROI neighbourhood of every ROI, recomputed by `tests/nbr_check.py` from the specification `tests/NBR_SPEC.md`); the second compares a value stored in one file with its copy in another (for example the LaTeX macros against the .mat file).
-
-Four scripts overwrite derived files in `data/` in place (`code/build_probe_temperatures.m`, `code/supporting_analyses/rev_write_dependence_summary.m`, `code/supporting_analyses/rev_2b_precision.m`, `code/reconstruct_all.m`); see REPRODUCIBILITY.md, section "Scripts that overwrite derived files", and keep a copy of `data/` before rerunning them.
-
-MATLAB tests: `runtests('tests')`.
-
-### Output convention
-
-The code never overwrites `results/`. Regenerated files go to `output/` (git-ignored): `output/figures/`, `output/results/` and `output/supporting/`. `results/` holds the reference outputs of the paper (`numbers*.tex`, `statistics_results_final.txt/.mat`, `paired_tests_results.txt`, `binshift_results.txt`, `gre_*.mat`, `statistics_independent_verification.json`); compare your `output/results/` with it. `VSMSI_OUTPUT_DIR` moves the output folder. The GRE supporting scripts and `verify_statistics.py` read `statistics_results_final.mat` from `output/results/`, so run `statistics_analysis_final.m` first.
+The code writes to `output/results/` and `output/figures/`, with a separate `uncorrected/` subfolder in each. The reference outputs in `results/` stay intact. The historical bin-shift comparison is frozen. Its midpoint test compares the positions of signal at the two rod ends across frequency bins. The opposite-sign control reverses the correction before reconstruction. The exploratory coil check uses the spatial pattern of individual receive channels to assess direction. It does not establish an exact shift magnitude.
 
 ## Reproducing the paper
 
-Every result number in the paper is a LaTeX macro written by the code (`numbers.tex`, which includes `numbers_snr.tex`, `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` and `numbers_roi_position.tex`), plus `numbers_paired_tests.tex` and `numbers_binshift.tex`, which are read separately.
+`numbers.tex` includes SNR, GRE and ROI-position macros. The paired tests, first-analysis comparison, displacement constants and supplementary controls have separate files. The table gives paths for the default analysis.
 
 | Paper item | Produced by | Output |
 |---|---|---|
 | Fig. 3 (A-C), Fig. S5 | `code/paper_figure.m` | `output/figures/` `GRE`, `BVSMSI`, `AVSMSI`, `MIP`, `SOS` (.png and .pdf) |
-| Fig. 4, Fig. S1 | `statistics_analysis_final.m` | `Fig4_calibration_SOS.png`, `FigS1_calibration_MIP.png` |
+| Fig. 4, Fig. S1 | `statistics_analysis_final.m`, then `calibration_figures.m` | `Fig4_calibration_SOS.png`, `FigS1_calibration_MIP.png` |
 | Fig. 5, Fig. S2 | `statistics_analysis_final.m` | `Fig5_dT_maps.png`, `FigS2_absolute_T_maps.png` |
 | Fig. S3 | `statistics_analysis_final.m` | `FigS3_bland_altman.png` |
 | Fig. S4 | `statistics_analysis_final.m` | `prfmap.png`, `dt2mapB.png`, `dt2mapA.png` |
@@ -80,10 +56,11 @@ Every result number in the paper is a LaTeX macro written by the code (`numbers.
 | GRE time-point residual, GRE sensitivity | `rev_gre_timepoint_residual.m`, `rev_gre_calibration_sensitivity.m` | `numbers_gre_residual.tex`, `numbers_gre_sensitivity.tex` |
 | ROI-to-rod distances, ROI offsets, near-rod ROI position sensitivity, GRE at the 2DVSMSI ROI II positions | `rev_roi_position_sensitivity.m` (photo marks and crack: `data/probe_marks_photo.csv`) | `numbers_roi_position.tex` |
 | Paired tests: PFA minus Full common coefficient, MIP minus SOS between-ROI slope CV (P values, 95% intervals, simulated rejection rates) | `paired_bootstrap_tests.m` (specification: `tests/PAIRED_TESTS_SPEC.md`) | `paired_tests_results.txt`, `numbers_paired_tests.tex` |
-| Bin-shift sensitivity: pre-specified test of the displacement sign and comparison of uncorrected and corrected results, including all near-rod ROI-position macros (Table S4 in the supplement) with each run's own calibration | `binshift_sensitivity.m` (specification: `tests/BINSHIFT_SPEC.md`; independent check of the sign test: `tests/verify_binshift_sign.py`) | `binshift_results.txt`, `numbers_binshift.tex` |
-| SNR (pseudo-replica) | `rev_pseudoreplica.m`, `rev_pseudoreplica_analysis.m`, `rev_write_dependence_summary.m` (raw data needed) | `numbers_snr.tex`, `data/noise_dependence_summary.mat` |
-| Single-measurement PFA precision (2b blocks) | `rev_2b_precision.m` (raw data needed), then `statistics_analysis_final.m` | `data/rev_2b_blocks.mat`, `numbers.tex` |
-| Readout field of view (265.8 mm) | `rev_readout_fov.m` (bundled Pulseq; scanned `.seq` files in `sequence/`) | console output, `output/supporting/readout_fov.mat` |
+| First analysis and displacement constants, including the midpoint test | `tests/comparison.py` after both runs | `numbers_uncorrected.tex`, `numbers_binshift_meta.tex` |
+| Opposite correction | `binshift_opposite.m`, `tests/verify_binshift_opposite.m` | `numbers_binshift_opposite.tex`, `binshift_opposite_results.txt` |
+| Receive-coil direction | `binshift_coil_check.py`, specification in `tests/BINSHIFT_COIL_SPEC.md` | `numbers_binshift_coil.tex`, `binshift_coil_results.txt` |
+| SNR and single-measurement precision | `statistics_analysis_final.m` reads the selected noise and repeated-block summaries | `numbers_snr.tex`, `numbers.tex` |
+| Readout field of view (265.8 mm) | `rev_readout_fov.m` with bundled Pulseq | console and `output/supporting/corrected/readout_fov.mat` |
 | Fig. 1 (photograph), Fig. 2 (drawing) | not code outputs | not included |
 
 Analysis conventions in brief: nine time points; calibration and LOOCV use all nine; temperature-change maps and Bland-Altman analyses use time points 3-9; uncertainty is descriptive (coefficient of variation) with cluster-bootstrap confidence intervals, including intervals of the overall LOOCV RMSE; the primary LOOCV calibrates each ROI separately and a secondary common-coefficient LOOCV (the model used for the maps) is also reported; the PFA-Full difference is a paired comparison; B0 for the PRF conversion comes from the DICOM header (ImagingFrequency 123.251054 MHz); the GRE echo-time difference is 2.46 ms (`code/gre_params.m`). See `REPRODUCIBILITY.md`.
@@ -92,8 +69,8 @@ Analysis conventions in brief: nine time points; calibration and LOOCV use all n
 
 | Path | Content |
 |---|---|
-| `code/` | Reconstruction (`reconstruct_all.m`, `MAP.m`, `dataprocessing.m`, `dataSOS.m`, `pocsnew.m`, `RDNLS.m`), probe temperatures (`build_probe_temperatures.m`), PRF (`PRFreconnew.m`, `gre_params.m`), calibration (`tempfitT2old.m`), `analysis_geometry.m`, `statistics_analysis_final.m`, `paper_figure.m`, `project_paths.m` (single place for all paths) |
-| `code/supporting_analyses/` | Scripts that produce reported numbers: GRE residual and sensitivity, paired bootstrap tests, bin-shift sensitivity, pseudo-replica SNR, reconstruction check, readout FOV |
+| `code/` | Reconstruction (`reconstruct_all.m`, `MAP.m`, `dataprocessing.m`, `dataSOS.m`, `pocsnew.m`, `RDNLS.m`), probe temperatures (`build_probe_temperatures.m`), PRF (`PRFreconnew.m`, `gre_params.m`), calibration (`tempfitT2old.m`), `analysis_geometry.m`, `statistics_analysis_final.m`, `paper_figure.m`, `project_paths.m`, `analysis_variant.m` (inputs and output paths) |
+| `code/supporting_analyses/` | Scripts that produce reported numbers: GRE residual and sensitivity, paired bootstrap tests, opposite-sign and coil checks, pseudo-replica SNR, reconstruction check, readout FOV |
 | `sequence/` | Pulseq writers of the two 2DVSMSI protocols (`writemy4TE1b_100_SHARE_full.m`, `write4TE1b_100_SHARE_pocs.m`) and the two scanned `.seq` files (`writemy4TE1b_100_SHARE_full.seq`, `writemy4TE1b_100_SHARE_pocs06.seq`) |
 | `data/` | Derived inputs and GRE DICOM files (see below) |
 | `results/` | Reference outputs of the paper |
@@ -105,6 +82,8 @@ Analysis conventions in brief: nine time points; calibration and LOOCV use all n
 | File | Content |
 |---|---|
 | `T2MAP_and_img4i_native100.mat` | native 100x100 2DVSMSI magnitude images and apparent-T2 maps (PFA and Full, SOS and MIP, nine time points) |
+| `T2MAP_and_img4i_native100_binshift_opposite.mat` | opposite-sign control only |
+| `noise_dependence_summary_binshift.mat`, `rev_2b_blocks_binshift.mat` | corrected SNR and repeated-block inputs. The unsuffixed files below belong to the first analysis. |
 | `phaseMAPr_and_magmap.mat` | GRE phase (nine time points, rad) and the single stored GRE magnitude image (time point 2) |
 | `ROI_and_tempr_resolved.mat` | ROI coordinates, oil-reference ROIs and probe-temperature arrays (`temp1` PFA, `temp3` Full, `temprp1` GRE) |
 | `YX.mat` | rod geometry and oil-region display mask |

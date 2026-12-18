@@ -8,144 +8,144 @@ ROI PRF (128)           : [71 54;95 64;47 59;51 78]
 native voxel (mm)       : 2.6585 readout x 2.56 phase encoding
 distance to rod (mm)    : [15 11 9 23]  (unrounded [15.4 10.6 9.48 23])
 
-Legacy patch-SD apparent SNR [GRE PFA-SOS Full-SOS PFA-MIP Full-MIP]: [71.547 294.1 273.82 667.7 692.35]
-Revised SNR [GRE PFA-SOS Full-SOS PFA-MIP Full-MIP]: [45.13 367.5 541.8 356.4 528.2]  (2DVSMSI: pseudo-replica noise SD, 200/200 replicas; GRE: Rayleigh-corrected upper-left corner, corners [45.1 42.7 40.2 35.7])
+Legacy patch-SD apparent SNR [GRE PFA-SOS Full-SOS PFA-MIP Full-MIP]: [71.547 310.64 276.36 650.9 600.23]
+Revised SNR [GRE PFA-SOS Full-SOS PFA-MIP Full-MIP]: [45.13 368.7 543.5 357.5 529.9]  (2DVSMSI: pseudo-replica noise SD, 200/200 replicas; GRE: Rayleigh-corrected upper-left corner, corners [45.1 42.7 40.2 35.7])
 TABLE 1  per-ROI slope (ms/degC or 1e-8/degC) and LOOCV RMSE (degC)
               ROI I   ROI II  ROI III   ROI IV
-PFA-SOS m     0.415    0.415    0.496    0.457  CV 8.7%
-Full-SOS m    0.346    0.412    0.410    0.359  CV 9.0%
-PFA-MIP m     0.403    0.273    0.643    0.447  CV 34.8%
-Full-MIP m    0.334    0.539    0.431    0.340  CV 23.4%
+PFA-SOS m     0.422    0.423    0.504    0.461  CV 8.5%
+Full-SOS m    0.350    0.413    0.413    0.360  CV 8.8%
+PFA-MIP m     0.403    0.493    0.670    0.447  CV 23.3%
+Full-MIP m    0.334    0.549    0.426    0.340  CV 24.4%
 PRF alpha     0.926    2.116    1.078    0.919
 GRE L          0.14     6.55     2.33     0.13  RMS 3.48
-PFA-SOS L      0.68     0.45     0.79     0.59  RMS 0.64
-Full-SOS L     0.41     0.99     0.69     0.37  RMS 0.66
-PFA-MIP L      0.77     1.15     0.63     0.70  RMS 0.84
-Full-MIP L     0.44     0.64     0.62     0.43  RMS 0.54
+PFA-SOS L      0.65     0.42     0.78     0.59  RMS 0.62
+Full-SOS L     0.43     0.92     0.64     0.37  RMS 0.63
+PFA-MIP L      0.77     0.63     0.45     0.70  RMS 0.65
+Full-MIP L     0.44     0.66     0.52     0.43  RMS 0.52
 
 SLOPES (descriptive; common slope reported for SOS only, MIP per ROI)
-PFA-SOS   slopes [0.415 0.415 0.496 0.457 ] R2 [0.920 0.979 0.935 0.964 ] CV 8.7%  common 0.4472  CI [0.3716, 0.5112]  relHW 15.61%
-Full-SOS  slopes [0.346 0.412 0.410 0.359 ] R2 [0.973 0.906 0.929 0.983 ] CV 9.0%  common 0.3838  CI [0.3102, 0.4265]  relHW 15.16%
-PFA-MIP   slopes [0.403 0.273 0.643 0.447 ] R2 [0.903 0.880 0.952 0.952 ] CV 34.8%  common 0.4409  CI [NaN, NaN]  relHW NaN%
-Full-MIP  slopes [0.334 0.539 0.431 0.340 ] R2 [0.969 0.941 0.940 0.978 ] CV 23.4%  common 0.4160  CI [NaN, NaN]  relHW NaN%
-max pairwise ROI residual correlation (SOS common-slope fits): +0.67
-PFA-SOS minus Full-SOS common slope 0.0635 ms/degC, paired cluster-bootstrap 95% CI [-0.0219, 0.1444] (20000 valid draws)
+PFA-SOS   slopes [0.422 0.423 0.504 0.461 ] R2 [0.928 0.981 0.937 0.964 ] CV 8.5%  common 0.4542  CI [0.3768, 0.5169]  relHW 15.43%
+Full-SOS  slopes [0.350 0.413 0.413 0.360 ] R2 [0.970 0.917 0.941 0.983 ] CV 8.8%  common 0.3862  CI [0.3116, 0.4292]  relHW 15.23%
+PFA-MIP   slopes [0.403 0.493 0.670 0.447 ] R2 [0.903 0.946 0.981 0.952 ] CV 23.3%  common 0.5083  CI [NaN, NaN]  relHW NaN%
+Full-MIP  slopes [0.334 0.549 0.426 0.340 ] R2 [0.969 0.942 0.960 0.978 ] CV 24.4%  common 0.4177  CI [NaN, NaN]  relHW NaN%
+max pairwise ROI residual correlation (SOS common-slope fits): +0.75
+PFA-SOS minus Full-SOS common slope 0.0680 ms/degC, paired cluster-bootstrap 95% CI [-0.0101, 0.1438] (20000 valid draws)
 
 CALIBRATION INTERVAL SENSITIVITY (SOS; not a combined error bound)
-PFA-SOS   dT 1  slope-CI half-width scale 0.16 degC
+PFA-SOS   dT 1  slope-CI half-width scale 0.15 degC
 PFA-SOS   dT 2  slope-CI half-width scale 0.31 degC
-PFA-SOS   dT 5  slope-CI half-width scale 0.78 degC
-PFA-SOS   dT 8  slope-CI half-width scale 1.25 degC
+PFA-SOS   dT 5  slope-CI half-width scale 0.77 degC
+PFA-SOS   dT 8  slope-CI half-width scale 1.23 degC
 Full-SOS  dT 1  slope-CI half-width scale 0.15 degC
 Full-SOS  dT 2  slope-CI half-width scale 0.30 degC
 Full-SOS  dT 5  slope-CI half-width scale 0.76 degC
-Full-SOS  dT 8  slope-CI half-width scale 1.21 degC
+Full-SOS  dT 8  slope-CI half-width scale 1.22 degC
 
 TABLE S1  per-ROI error metrics (degC): RMSE / MAE / bias / max|e|
 GRE       RMSE [0.14 6.55 2.33 0.13 ] MAE [0.12 3.42 1.62 0.12 ] bias [-0.01 +1.16 +0.20 -0.01 ] max [0.25 18.89 6.09 0.22 ]
-PFA-SOS   RMSE [0.68 0.45 0.79 0.59 ] MAE [0.60 0.38 0.63 0.51 ] bias [+0.03 +0.04 +0.08 +0.07 ] max [1.02 0.99 1.71 1.04 ]
-Full-SOS  RMSE [0.41 0.99 0.69 0.37 ] MAE [0.35 0.84 0.57 0.28 ] bias [+0.02 -0.04 -0.01 -0.01 ] max [0.72 2.08 1.50 0.76 ]
-PFA-MIP   RMSE [0.77 1.15 0.63 0.70 ] MAE [0.68 0.98 0.52 0.59 ] bias [+0.04 +0.08 +0.07 +0.08 ] max [1.27 2.38 1.11 1.34 ]
-Full-MIP  RMSE [0.44 0.64 0.62 0.43 ] MAE [0.36 0.56 0.50 0.32 ] bias [+0.02 +0.03 +0.00 -0.02 ] max [0.82 0.97 1.31 0.88 ]
+PFA-SOS   RMSE [0.65 0.42 0.78 0.59 ] MAE [0.57 0.34 0.61 0.51 ] bias [+0.03 +0.03 +0.08 +0.07 ] max [1.01 0.89 1.69 1.06 ]
+Full-SOS  RMSE [0.43 0.92 0.64 0.37 ] MAE [0.37 0.81 0.53 0.30 ] bias [+0.02 -0.02 -0.00 -0.01 ] max [0.76 1.74 1.34 0.71 ]
+PFA-MIP   RMSE [0.77 0.63 0.45 0.70 ] MAE [0.68 0.57 0.33 0.59 ] bias [+0.04 +0.01 +0.05 +0.08 ] max [1.27 1.01 1.12 1.34 ]
+Full-MIP  RMSE [0.44 0.66 0.52 0.43 ] MAE [0.36 0.59 0.40 0.32 ] bias [+0.02 +0.04 +0.00 -0.02 ] max [0.82 1.08 1.09 0.88 ]
 
 BLAND-ALTMAN on dT pooled over time points 3-9, 128 grid, purple box rows 51-90 cols 45-50, 240 voxels x 7 time points = 1680 pairs
-PFA-SOS  vs PRF  bias -0.00  LOA [-1.48 +1.48]  RMSE 0.757
-Full-SOS vs PRF  bias -0.00  LOA [-1.67 +1.67]  RMSE 0.851
-  time point 3: PFA-SOS bias -0.75 LOA [-2.09 +0.60] | Full-SOS bias -1.10 LOA [-2.39 +0.19]
-  time point 4: PFA-SOS bias +0.45 LOA [-0.72 +1.62] | Full-SOS bias -0.20 LOA [-1.17 +0.76]
-  time point 5: PFA-SOS bias +0.42 LOA [-0.59 +1.43] | Full-SOS bias -0.15 LOA [-1.11 +0.82]
-  time point 6: PFA-SOS bias -0.48 LOA [-1.65 +0.68] | Full-SOS bias +0.33 LOA [-0.86 +1.52]
-  time point 7: PFA-SOS bias +0.05 LOA [-1.03 +1.13] | Full-SOS bias +0.89 LOA [-0.64 +2.41]
-  time point 8: PFA-SOS bias -0.37 LOA [-1.28 +0.54] | Full-SOS bias +0.14 LOA [-0.80 +1.09]
-  time point 9: PFA-SOS bias +0.68 LOA [-0.35 +1.72] | Full-SOS bias +0.09 LOA [-1.61 +1.79]
+PFA-SOS  vs PRF  bias -0.00  LOA [-1.47 +1.47]  RMSE 0.751
+Full-SOS vs PRF  bias -0.00  LOA [-1.66 +1.66]  RMSE 0.849
+  time point 3: PFA-SOS bias -0.77 LOA [-2.09 +0.55] | Full-SOS bias -1.11 LOA [-2.37 +0.15]
+  time point 4: PFA-SOS bias +0.42 LOA [-0.72 +1.56] | Full-SOS bias -0.21 LOA [-1.19 +0.77]
+  time point 5: PFA-SOS bias +0.41 LOA [-0.59 +1.40] | Full-SOS bias -0.15 LOA [-1.11 +0.81]
+  time point 6: PFA-SOS bias -0.47 LOA [-1.64 +0.69] | Full-SOS bias +0.33 LOA [-0.84 +1.50]
+  time point 7: PFA-SOS bias +0.06 LOA [-1.00 +1.13] | Full-SOS bias +0.88 LOA [-0.63 +2.40]
+  time point 8: PFA-SOS bias -0.35 LOA [-1.24 +0.54] | Full-SOS bias +0.16 LOA [-0.79 +1.10]
+  time point 9: PFA-SOS bias +0.70 LOA [-0.33 +1.74] | Full-SOS bias +0.10 LOA [-1.59 +1.79]
 dT reference = mean over time points 3-9, so the pooled bias is zero by construction
-Grubbs error variances (degC^2): PFA 0.434 Full 0.458 GRE 0.113; Deming lambda = var(err 2DVSMSI)/var(err GRE): PFA 3.85 Full 4.06
-Deming slope (2DVSMSI dT on PRF dT, estimated lambda), time-point bootstrap 95% CI: PFA-SOS 0.877 [0.621 1.318]  Full-SOS 0.703 [0.330 1.051]
-  sensitivity lambda = 1 (orthogonal): PFA-SOS 0.974 [0.695 1.517]  Full-SOS 0.805 [0.425 1.421]
-  sensitivity lambda = Inf (OLS, GRE error-free): PFA-SOS 0.823 [0.578 1.202]  Full-SOS 0.661 [0.308 0.891]
+Grubbs error variances (degC^2): PFA 0.422 Full 0.450 GRE 0.110; Deming lambda = var(err 2DVSMSI)/var(err GRE): PFA 3.85 Full 4.11
+Deming slope (2DVSMSI dT on PRF dT, estimated lambda), time-point bootstrap 95% CI: PFA-SOS 0.862 [0.611 1.295]  Full-SOS 0.697 [0.327 1.043]
+  sensitivity lambda = 1 (orthogonal): PFA-SOS 0.956 [0.682 1.490]  Full-SOS 0.797 [0.418 1.408]
+  sensitivity lambda = Inf (OLS, GRE error-free): PFA-SOS 0.811 [0.571 1.185]  Full-SOS 0.655 [0.305 0.886]
 
 error bars drawn: +/-1 SD across the nine ROI voxels; SD range over 9 time points x 4 ROIs
   GRE      0.156-52.275 x1e-8
-  PFA-SOS  0.097-0.386 ms
-  Full-SOS 0.085-0.504 ms
-  PFA-MIP  0.085-2.077 ms
-  Full-MIP 0.079-0.713 ms
+  PFA-SOS  0.065-0.368 ms
+  Full-SOS 0.076-0.381 ms
+  PFA-MIP  0.085-1.217 ms
+  Full-MIP 0.079-0.619 ms
 
 BLAND-ALTMAN SENSITIVITY with time point 2 included (BA_ALT = 2-9, 1920 pairs; dT reference = mean over these)
-Deming lambda re-estimated for these time points: PFA 1.47 Full 1.44
-PFA-SOS  vs PRF  LOA [-1.80 +1.80]  Deming 0.802 [0.626 1.210]
-Full-SOS vs PRF  LOA [-1.88 +1.88]  Deming 0.729 [0.473 1.013]
+Deming lambda re-estimated for these time points: PFA 1.43 Full 1.40
+PFA-SOS  vs PRF  LOA [-1.80 +1.80]  Deming 0.789 [0.612 1.190]
+Full-SOS vs PRF  LOA [-1.88 +1.88]  Deming 0.724 [0.472 1.007]
 T_ref: PFA 39.734 Full 39.553 PRF 39.804 degC
-display threshold (3 x max of 10-pixel edge band, own magnitude at time point 3; GRE magnitude = series 0016, acquisition 2, the only GRE magnitude): PFA 2.234e-06 (24.6% of ref. rectangle) Full 1.952e-06 (19.8%) GRE 306 (29.5%)
-valid voxels: PFA 2178 Full 2160 PRF 3238
+display threshold (3 x max of 10-pixel edge band, own magnitude at time point 3; GRE magnitude = series 0016, acquisition 2, the only GRE magnitude): PFA 2.217e-06 (24.4% of ref. rectangle) Full 1.968e-06 (20.0%) GRE 306 (29.5%)
+valid voxels: PFA 2180 Full 2163 PRF 3238
 
 REFERENCE INVARIANCE: dT2/ds referenced to all 9 time points vs time points 3-9 (max abs differences)
   GRE       slopes 8.27e-24  LOOCV errors 2.84e-14 degC
-  PFA-SOS   slopes 1.67e-16  LOOCV errors 7.11e-15 degC
-  Full-SOS  slopes 0.00e+00  LOOCV errors 7.11e-15 degC
-  PFA-MIP   slopes 1.11e-16  LOOCV errors 0.00e+00 degC
+  PFA-SOS   slopes 1.11e-16  LOOCV errors 7.11e-15 degC
+  Full-SOS  slopes 5.55e-17  LOOCV errors 7.11e-15 degC
+  PFA-MIP   slopes 0.00e+00  LOOCV errors 0.00e+00 degC
   Full-MIP  slopes 1.11e-16  LOOCV errors 7.11e-15 degC
 time points used: calibration/LOOCV 1-9; temperature-change maps, Bland-Altman and Deming 3-9; illustrations at time point 3
 
 SAME-SUBSET LOOCV (per-ROI calibration as Table 1; RMSE in degC pooled over the near-rod ROIs II+III and the remote ROIs I+IV)
 GRE       all nine: near 4.92 remote 0.14 | without time point 2 ([1 3 4 5 6 7 8 9]): per ROI [0.16 1.77 1.39 0.15 ] near 1.59 remote 0.16
-PFA-SOS   all nine: near 0.65 remote 0.64 | without time point 2 ([1 3 4 5 6 7 8 9]): per ROI [0.61 0.47 0.85 0.83 ] near 0.69 remote 0.73
-Full-SOS  all nine: near 0.85 remote 0.39 | without time point 2 ([1 3 4 5 6 7 8 9]): per ROI [0.33 0.93 0.70 0.41 ] near 0.82 remote 0.37
+PFA-SOS   all nine: near 0.62 remote 0.62 | without time point 2 ([1 3 4 5 6 7 8 9]): per ROI [0.60 0.42 0.83 0.83 ] near 0.66 remote 0.73
+Full-SOS  all nine: near 0.80 remote 0.40 | without time point 2 ([1 3 4 5 6 7 8 9]): per ROI [0.34 0.86 0.63 0.41 ] near 0.75 remote 0.38
 
 FAR-TO-NEAR CALIBRATION WITH THE GRE PRF SIGNAL (no probe in the calibration; literature alpha 1.0 x1e-8/degC; remote ROIs I+IV -> near ROIs II, III)
 X = ds/alpha at ROIs I and IV, linearly interpolated (extrapolated outside the known range) from GRE window midpoints to each 2DVSMSI window midpoint; common slope with ROI intercepts over the calibration time points; error = (y_j - y_anchor)/m - (T_j - T_anchor)
-PFA-SOS   fwd          test [6 7 8 9] anchor 1: RMSE II 0.86 III 0.63 both 0.76 | bias +0.78 -0.50 | max 1.16 | slope 0.533 0.533 0.533 0.533 
-PFA-SOS   online_now   test [6 7 8 9] anchor 1: RMSE II 0.46 III 1.06 both 0.82 | bias +0.35 -1.02 | max 1.47 | slope 0.493 0.501 0.496 0.469 
-PFA-SOS   online_past  test [6 7 8 9] anchor 1: RMSE II 0.56 III 0.86 both 0.73 | bias +0.52 -0.83 | max 1.07 | slope 0.533 0.493 0.501 0.496 
-PFA-SOS   rev          test [1 2 3 4] anchor 9: RMSE II 0.45 III 0.97 both 0.75 | bias -0.26 +0.34 | max 1.60 | slope 0.423 0.423 0.423 0.423 
-PFA-SOS   fwd_nointerp test [6 7 8 9] anchor 1: RMSE II 0.38 III 1.26 both 0.93 | bias +0.21 -1.21 | max 1.69 | slope 0.475 0.475 0.475 0.475 
-Full-SOS  fwd          test [6 7 8 9] anchor 1: RMSE II 0.94 III 0.84 both 0.89 | bias -0.56 -0.35 | max 1.75 | slope 0.410 0.410 0.410 0.410 
-Full-SOS  online_now   test [6 7 8 9] anchor 1: RMSE II 1.42 III 1.21 both 1.32 | bias -1.17 -0.92 | max 2.51 | slope 0.383 0.362 0.365 0.375 
-Full-SOS  online_past  test [6 7 8 9] anchor 1: RMSE II 1.45 III 1.23 both 1.35 | bias -1.08 -0.84 | max 2.75 | slope 0.410 0.383 0.362 0.365 
-Full-SOS  rev          test [1 2 3 4] anchor 9: RMSE II 1.76 III 1.05 both 1.45 | bias +1.65 +0.97 | max 2.70 | slope 0.367 0.367 0.367 0.367 
-Full-SOS  fwd_nointerp test [6 7 8 9] anchor 1: RMSE II 1.78 III 1.54 both 1.66 | bias -1.51 -1.24 | max 3.07 | slope 0.353 0.353 0.353 0.353 
+PFA-SOS   fwd          test [6 7 8 9] anchor 1: RMSE II 0.87 III 0.58 both 0.74 | bias +0.82 -0.47 | max 1.15 | slope 0.543 0.543 0.543 0.543 
+PFA-SOS   online_now   test [6 7 8 9] anchor 1: RMSE II 0.44 III 1.02 both 0.79 | bias +0.39 -1.00 | max 1.33 | slope 0.504 0.510 0.504 0.476 
+PFA-SOS   online_past  test [6 7 8 9] anchor 1: RMSE II 0.58 III 0.82 both 0.71 | bias +0.56 -0.80 | max 1.00 | slope 0.543 0.504 0.510 0.504 
+PFA-SOS   rev          test [1 2 3 4] anchor 9: RMSE II 0.41 III 1.03 both 0.79 | bias -0.08 +0.45 | max 1.77 | slope 0.422 0.422 0.422 0.422 
+PFA-SOS   fwd_nointerp test [6 7 8 9] anchor 1: RMSE II 0.34 III 1.22 both 0.90 | bias +0.25 -1.18 | max 1.57 | slope 0.483 0.483 0.483 0.483 
+Full-SOS  fwd          test [6 7 8 9] anchor 1: RMSE II 0.89 III 0.75 both 0.82 | bias -0.59 -0.36 | max 1.62 | slope 0.417 0.417 0.417 0.417 
+Full-SOS  online_now   test [6 7 8 9] anchor 1: RMSE II 1.45 III 1.19 both 1.33 | bias -1.27 -0.99 | max 2.45 | slope 0.388 0.363 0.369 0.378 
+Full-SOS  online_past  test [6 7 8 9] anchor 1: RMSE II 1.46 III 1.21 both 1.34 | bias -1.16 -0.89 | max 2.67 | slope 0.417 0.388 0.363 0.369 
+Full-SOS  rev          test [1 2 3 4] anchor 9: RMSE II 1.62 III 1.01 both 1.35 | bias +1.48 +0.91 | max 2.64 | slope 0.370 0.370 0.370 0.370 
+Full-SOS  fwd_nointerp test [6 7 8 9] anchor 1: RMSE II 1.75 III 1.47 both 1.61 | bias -1.54 -1.24 | max 2.89 | slope 0.360 0.360 0.360 0.360 
 GRE near the rod, literature alpha, no calibration, anchor time point 1, test [6 7 8 9]: RMSE II 2.02 III 1.05
-per-ROI RMSE range over online_now/online_past/rev: PFA-SOS 0.45-1.06, Full-SOS 1.05-1.76
+per-ROI RMSE range over online_now/online_past/rev: PFA-SOS 0.41-1.03, Full-SOS 1.01-1.62
 
 ROI II POSITION SENSITIVITY (3x3 window shifted by drow towards the rod end and dcol; magnitude = mean 16 ms SOS magnitude relative to the unshifted window)
-PFA-SOS   shift (+0,-1) centre [74 51]: dist 10.6 mm  slope 0.428  LOOCV 0.50  magnitude 0.99  invalid 0/81
-PFA-SOS   shift (+0,+0) centre [74 52]: dist 10.6 mm  slope 0.415  LOOCV 0.45  magnitude 1.00  invalid 0/81
-PFA-SOS   shift (+0,+1) centre [74 53]: dist 10.9 mm  slope 0.380  LOOCV 0.58  magnitude 0.99  invalid 0/81
-PFA-SOS   shift (-1,-1) centre [73 51]: dist 8.0 mm  slope 0.430  LOOCV 0.50  magnitude 0.92  invalid 0/81
-PFA-SOS   shift (-1,+0) centre [73 52]: dist 8.0 mm  slope 0.430  LOOCV 0.49  magnitude 0.94  invalid 0/81
-PFA-SOS   shift (-1,+1) centre [73 53]: dist 8.4 mm  slope 0.397  LOOCV 0.65  magnitude 0.95  invalid 0/81
-PFA-SOS   shift (-2,-1) centre [72 51]: dist 5.3 mm  slope 0.369  LOOCV 0.72  magnitude 0.79  invalid 0/81
-PFA-SOS   shift (-2,+0) centre [72 52]: dist 5.3 mm  slope 0.400  LOOCV 0.64  magnitude 0.84  invalid 0/81
-PFA-SOS   shift (-2,+1) centre [72 53]: dist 5.9 mm  slope 0.419  LOOCV 0.86  magnitude 0.90  invalid 0/81
-Full-SOS  shift (+0,-1) centre [74 50]: dist 10.6 mm  slope 0.383  LOOCV 1.18  magnitude 0.98  invalid 0/81
-Full-SOS  shift (+0,+0) centre [74 51]: dist 10.6 mm  slope 0.412  LOOCV 0.99  magnitude 1.00  invalid 0/81
-Full-SOS  shift (+0,+1) centre [74 52]: dist 10.6 mm  slope 0.406  LOOCV 1.04  magnitude 1.01  invalid 0/81
-Full-SOS  shift (-1,-1) centre [73 50]: dist 8.0 mm  slope 0.416  LOOCV 0.92  magnitude 0.91  invalid 0/81
-Full-SOS  shift (-1,+0) centre [73 51]: dist 8.0 mm  slope 0.428  LOOCV 0.77  magnitude 0.93  invalid 0/81
-Full-SOS  shift (-1,+1) centre [73 52]: dist 8.0 mm  slope 0.421  LOOCV 0.77  magnitude 0.96  invalid 0/81
-Full-SOS  shift (-2,-1) centre [72 50]: dist 5.3 mm  slope 0.396  LOOCV 0.72  magnitude 0.79  invalid 0/81
-Full-SOS  shift (-2,+0) centre [72 51]: dist 5.3 mm  slope 0.392  LOOCV 0.67  magnitude 0.80  invalid 0/81
-Full-SOS  shift (-2,+1) centre [72 52]: dist 5.3 mm  slope 0.410  LOOCV 0.75  magnitude 0.86  invalid 0/81
-drow < 0: PFA-SOS slope 0.369-0.430 LOOCV 0.49-0.86 | Full-SOS slope 0.392-0.428 LOOCV 0.67-0.92 | distance 8.0-8.4 mm (drow -1), 5.3-5.9 mm (drow -2) | magnitude 0.79-0.96
+PFA-SOS   shift (+0,-1) centre [74 51]: dist 10.6 mm  slope 0.432  LOOCV 0.51  magnitude 0.99  invalid 0/81
+PFA-SOS   shift (+0,+0) centre [74 52]: dist 10.6 mm  slope 0.423  LOOCV 0.42  magnitude 1.00  invalid 0/81
+PFA-SOS   shift (+0,+1) centre [74 53]: dist 10.9 mm  slope 0.383  LOOCV 0.57  magnitude 0.99  invalid 0/81
+PFA-SOS   shift (-1,-1) centre [73 51]: dist 8.0 mm  slope 0.402  LOOCV 0.63  magnitude 0.90  invalid 0/81
+PFA-SOS   shift (-1,+0) centre [73 52]: dist 8.0 mm  slope 0.418  LOOCV 0.62  magnitude 0.93  invalid 0/81
+PFA-SOS   shift (-1,+1) centre [73 53]: dist 8.4 mm  slope 0.399  LOOCV 0.78  magnitude 0.94  invalid 0/81
+PFA-SOS   shift (-2,-1) centre [72 51]: dist 5.3 mm  slope 0.382  LOOCV 0.69  magnitude 0.77  invalid 0/81
+PFA-SOS   shift (-2,+0) centre [72 52]: dist 5.3 mm  slope 0.401  LOOCV 0.76  magnitude 0.82  invalid 0/81
+PFA-SOS   shift (-2,+1) centre [72 53]: dist 5.9 mm  slope 0.418  LOOCV 0.96  magnitude 0.89  invalid 0/81
+Full-SOS  shift (+0,-1) centre [74 50]: dist 10.6 mm  slope 0.389  LOOCV 1.12  magnitude 0.98  invalid 0/81
+Full-SOS  shift (+0,+0) centre [74 51]: dist 10.6 mm  slope 0.413  LOOCV 0.92  magnitude 1.00  invalid 0/81
+Full-SOS  shift (+0,+1) centre [74 52]: dist 10.6 mm  slope 0.408  LOOCV 0.96  magnitude 1.01  invalid 0/81
+Full-SOS  shift (-1,-1) centre [73 50]: dist 8.0 mm  slope 0.414  LOOCV 0.82  magnitude 0.90  invalid 0/81
+Full-SOS  shift (-1,+0) centre [73 51]: dist 8.0 mm  slope 0.416  LOOCV 0.77  magnitude 0.92  invalid 0/81
+Full-SOS  shift (-1,+1) centre [73 52]: dist 8.0 mm  slope 0.407  LOOCV 0.77  magnitude 0.94  invalid 0/81
+Full-SOS  shift (-2,-1) centre [72 50]: dist 5.3 mm  slope 0.388  LOOCV 0.84  magnitude 0.76  invalid 0/81
+Full-SOS  shift (-2,+0) centre [72 51]: dist 5.3 mm  slope 0.391  LOOCV 0.83  magnitude 0.78  invalid 0/81
+Full-SOS  shift (-2,+1) centre [72 52]: dist 5.3 mm  slope 0.410  LOOCV 0.92  magnitude 0.84  invalid 0/81
+drow < 0: PFA-SOS slope 0.382-0.418 LOOCV 0.62-0.96 | Full-SOS slope 0.388-0.416 LOOCV 0.77-0.92 | distance 8.0-8.4 mm (drow -1), 5.3-5.9 mm (drow -2) | magnitude 0.76-0.94
 
-SINGLE-MEASUREMENT PFA PRECISION (2025-04-25 2b scans, two back-to-back PFA blocks; data/rev_2b_blocks.mat)
-MIDs [571 577 583 589 595 601 607 613 619]; r = (A1-A2)/m - (T1-T2), m = PFA-SOS common slope 0.4472
-single-measurement SD 0.314 degC (36 pairs), per ROI [0.231 0.277 0.252 0.417 ]; mean r -0.043; SD of the difference 0.444; probe change between blocks 0.00-0.12 degC
-block 1 as a PFA calibration: slopes [0.442 0.413 0.493 0.434 ] R2 [0.899 0.911 0.865 0.963 ] CV 7.6% common 0.4448 CI [0.3381, 0.5487]; LOOCV RMSE [0.81 0.92 1.17 0.58 ] overall 0.89
-  MID 571: T block 1 [44.021 43.331 43.690 43.900 ] block 2 [43.900 43.207 43.600 43.848 ] degC; T2app block 1 [56.833 50.394 57.600 60.861 ] block 2 [56.494 50.256 57.539 61.256 ] ms; r [+0.637 +0.186 +0.047 -0.934 ]
-  MID 577: T block 1 [43.310 42.524 42.800 42.900 ] block 2 [43.300 42.490 42.745 42.862 ] degC; T2app block 1 [55.939 49.361 56.433 60.178 ] block 2 [56.078 49.650 56.394 60.339 ] ms; r [-0.321 -0.680 +0.032 -0.398 ]
-  MID 583: T block 1 [42.600 41.600 41.900 41.900 ] block 2 [42.527 41.600 41.840 41.840 ] degC; T2app block 1 [55.772 49.183 55.744 59.867 ] block 2 [55.533 48.883 55.683 60.089 ] ms; r [+0.461 +0.671 +0.077 -0.557 ]
-  MID 589: T block 1 [42.000 40.800 41.100 41.107 ] block 2 [41.928 40.710 41.100 41.010 ] degC; T2app block 1 [55.944 49.333 56.156 59.644 ] block 2 [55.933 49.283 55.844 59.433 ] ms; r [-0.048 +0.022 +0.696 +0.375 ]
-  MID 595: T block 1 [41.152 39.707 40.200 40.000 ] block 2 [41.100 39.700 40.200 40.000 ] degC; T2app block 1 [54.800 48.133 54.733 58.861 ] block 2 [54.633 48.344 54.656 59.078 ] ms; r [+0.321 -0.479 +0.174 -0.484 ]
-  MID 601: T block 1 [40.443 38.900 39.400 39.200 ] block 2 [40.400 38.900 39.317 39.200 ] degC; T2app block 1 [54.678 48.094 54.583 58.539 ] block 2 [54.667 48.217 54.633 58.722 ] ms; r [-0.018 -0.273 -0.195 -0.410 ]
-  MID 607: T block 1 [39.859 38.300 38.800 38.545 ] block 2 [39.800 38.262 38.697 38.500 ] degC; T2app block 1 [54.606 48.033 54.478 58.356 ] block 2 [54.656 48.011 54.733 58.217 ] ms; r [-0.170 +0.012 -0.675 +0.266 ]
-  MID 613: T block 1 [39.200 37.600 38.038 37.900 ] block 2 [39.200 37.600 38.000 37.900 ] degC; T2app block 1 [54.422 47.511 54.339 57.878 ] block 2 [54.211 47.506 54.283 58.367 ] ms; r [+0.472 +0.012 +0.086 -1.093 ]
-  MID 619: T block 1 [38.580 36.900 37.350 37.237 ] block 2 [38.500 36.900 37.300 37.200 ] degC; T2app block 1 [54.372 47.667 54.439 58.217 ] block 2 [54.250 47.744 54.411 57.922 ] ms; r [+0.193 -0.174 +0.012 +0.622 ]
+SINGLE-MEASUREMENT PFA PRECISION (2025-04-25 2b scans, two back-to-back PFA blocks; data/rev_2b_blocks_binshift.mat)
+MIDs [571 577 583 589 595 601 607 613 619]; r = (A1-A2)/m - (T1-T2), m = PFA-SOS common slope 0.4542
+single-measurement SD 0.305 degC (36 pairs), per ROI [0.236 0.292 0.266 0.388 ]; mean r -0.022; SD of the difference 0.431; probe change between blocks 0.00-0.12 degC
+block 1 as a PFA calibration: slopes [0.455 0.419 0.503 0.440 ] R2 [0.896 0.915 0.878 0.960 ] CV 7.8% common 0.4532 CI [0.3447, 0.5601]; LOOCV RMSE [0.83 0.91 1.09 0.60 ] overall 0.88
+  MID 571: T block 1 [44.021 43.331 43.690 43.900 ] block 2 [43.900 43.207 43.600 43.848 ] degC; T2app block 1 [56.689 51.600 58.050 60.983 ] block 2 [56.322 51.394 57.950 61.300 ] ms; r [+0.687 +0.328 +0.131 -0.749 ]
+  MID 577: T block 1 [43.310 42.524 42.800 42.900 ] block 2 [43.300 42.490 42.745 42.862 ] degC; T2app block 1 [55.744 50.550 56.939 60.239 ] block 2 [55.900 50.811 56.883 60.372 ] ms; r [-0.353 -0.609 +0.067 -0.331 ]
+  MID 583: T block 1 [42.600 41.600 41.900 41.900 ] block 2 [42.527 41.600 41.840 41.840 ] degC; T2app block 1 [55.567 50.383 56.244 59.967 ] block 2 [55.344 50.033 56.122 60.150 ] ms; r [+0.416 +0.771 +0.209 -0.464 ]
+  MID 589: T block 1 [42.000 40.800 41.100 41.107 ] block 2 [41.928 40.710 41.100 41.010 ] degC; T2app block 1 [55.789 50.450 56.578 59.689 ] block 2 [55.750 50.400 56.328 59.500 ] ms; r [+0.013 +0.020 +0.550 +0.319 ]
+  MID 595: T block 1 [41.152 39.707 40.200 40.000 ] block 2 [41.100 39.700 40.200 40.000 ] degC; T2app block 1 [54.600 49.267 55.211 58.906 ] block 2 [54.422 49.483 55.156 59.117 ] ms; r [+0.340 -0.484 +0.122 -0.465 ]
+  MID 601: T block 1 [40.443 38.900 39.400 39.200 ] block 2 [40.400 38.900 39.317 39.200 ] degC; T2app block 1 [54.472 49.250 55.006 58.578 ] block 2 [54.472 49.339 55.094 58.761 ] ms; r [-0.043 -0.196 -0.278 -0.404 ]
+  MID 607: T block 1 [39.859 38.300 38.800 38.545 ] block 2 [39.800 38.262 38.697 38.500 ] degC; T2app block 1 [54.378 49.172 54.894 58.439 ] block 2 [54.439 49.194 55.217 58.250 ] ms; r [-0.193 -0.087 -0.813 +0.371 ]
+  MID 613: T block 1 [39.200 37.600 38.038 37.900 ] block 2 [39.200 37.600 38.000 37.900 ] degC; T2app block 1 [54.194 48.689 54.761 57.944 ] block 2 [54.006 48.644 54.728 58.411 ] ms; r [+0.416 +0.098 +0.035 -1.027 ]
+  MID 619: T block 1 [38.580 36.900 37.350 37.237 ] block 2 [38.500 36.900 37.300 37.200 ] degC; T2app block 1 [54.144 48.822 54.872 58.283 ] block 2 [54.039 48.828 54.811 57.994 ] ms; r [+0.152 -0.012 +0.085 +0.599 ]
 
 ROI NEIGHBOURHOOD (S5f; each 3x3 ROI shifted by up to 1 voxel = 9 windows, 6561 combinations; radius 2 for CV)
-PFA-SOS   CV 8.7 (median 12.5, pct 13); overall LOOCV RMSE 0.64 (median 0.68, pct 24); common-slope LOOCV RMSE 0.66 (median 0.72, pct 15); radius-2 CV median 15.2
-Full-SOS  CV 9.0 (median 11.3, pct 22); overall LOOCV RMSE 0.66 (median 0.75, pct 20); common-slope LOOCV RMSE 0.66 (median 0.74, pct 14); radius-2 CV median 13.2
-PFA-MIP   CV 34.8 (median 31.8, pct 57); overall LOOCV RMSE 0.84 (median 0.83, pct 54); common-slope LOOCV RMSE 1.04 (median 1.07, pct 42); radius-2 CV median 26.7
-Full-MIP  CV 23.4 (median 23.7, pct 47); overall LOOCV RMSE 0.54 (median 0.63, pct 6); common-slope LOOCV RMSE 0.71 (median 0.76, pct 23); radius-2 CV median 22.7
-SOS CV < MIP CV (same windows): radius 1 PFA 96.3%, Full 90.8%; radius 2 PFA 88.8% of 359375, Full 83.2% of 375000
+PFA-SOS   CV 8.5 (median 12.3, pct 9); overall LOOCV RMSE 0.62 (median 0.69, pct 7); common-slope LOOCV RMSE 0.64 (median 0.73, pct 4); radius-2 CV median 14.9
+Full-SOS  CV 8.8 (median 11.3, pct 24); overall LOOCV RMSE 0.63 (median 0.71, pct 20); common-slope LOOCV RMSE 0.64 (median 0.71, pct 14); radius-2 CV median 12.7
+PFA-MIP   CV 23.3 (median 20.6, pct 66); overall LOOCV RMSE 0.65 (median 0.74, pct 16); common-slope LOOCV RMSE 0.74 (median 0.79, pct 30); radius-2 CV median 21.6
+Full-MIP  CV 24.4 (median 22.0, pct 68); overall LOOCV RMSE 0.52 (median 0.60, pct 9); common-slope LOOCV RMSE 0.71 (median 0.73, pct 42); radius-2 CV median 20.5
+SOS CV < MIP CV (same windows): radius 1 PFA 94.9%, Full 95.6%; radius 2 PFA 86.5% of 359375, Full 83.8% of 375000
 GRE per-ROI LOOCV RMSE over the 9 windows: median 0.31 15.98 2.30 0.19; rank of the archived window (1 = lowest) 1 3 6 1

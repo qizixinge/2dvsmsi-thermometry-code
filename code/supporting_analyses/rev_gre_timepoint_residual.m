@@ -4,7 +4,7 @@
 % k; the residual is converted to temperature with the remote-ROI PRF
 % coefficient.  Statistics use the GRE display mask (3x edge-band maximum of
 % the GRE magnitude, oil bottles excluded).  Prints one SD per time point and
-% writes gre_timepoint_residual.mat to VSMSI_REV_DIR (or ./out) and the macros to
+% writes gre_timepoint_residual.mat to the variant cache and the macros to
 % output/results/numbers_gre_residual.tex.
 % The trend is linear in the actual acquisition time (not in the time-point index).
 % Second variant (resid_sd_ex2): the trend is fitted without time point 2, to
@@ -13,13 +13,14 @@
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths();
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+vpaths=analysis_variant(); outdir=vpaths.cache;
+if ~isfolder(outdir), mkdir(outdir); end
 if ~isfolder(outdir), mkdir(outdir); end
 
 G = load(fullfile(project.data,'phaseMAPr_and_magmap.mat'),'phaseMAPr','magmap');
 R = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'),'oil1','oil2','oil3','oil4','scan_start_s');
 X = load(fullfile(project.data,'YX.mat'),'yangaib');
-S = load(fullfile(project.results,'statistics_results_final.mat'),'ALPHA_PAPER');
+S = analysis_stats(project,'ALPHA_PAPER');
 
 ph  = permute(unwrap(permute(double(G.phaseMAPr),[3 1 2])),[2 3 1]);
 num = size(ph,3);

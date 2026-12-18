@@ -1,5 +1,7 @@
 # Bin-shift sensitivity analysis: specification
 
+This document records the historical test at public commit 5bfff8d. The corrected reconstruction is now the main analysis. See REPRODUCIBILITY.md for current commands.
+
 Part A is an English translation of the sign-test specification written on 2026-12-17 at 14:41 (Beijing time), before the
 test was computed (original in Chinese, `binshift_sign_spec_20261217.md`, kept with the project notes outside this
 repository). Paths in Part A are those of the one-off analysis; the repository equivalents are given in brackets.
@@ -21,7 +23,7 @@ Written: 2026-12-17 14:41 (Beijing time). Reason: on 2026-12-17 at 14:33 one of 
 direction of the shift be determined from the sequence file?"
 
 ### 1 Why it was not determined last time
-The check of 2026-12-13 (`revision_1213\binshift`, A2) computed one centroid for the whole window around the titanium
+The check of 2026-12-13 (analysis A2) computed one centroid for the whole window around the titanium
 rod. The off-resonant signal at the two ends of the rod is not equally strong (most of the signal of the positive bins
 is at the end near row 40), so the change of the centroid with frequency came mainly from "which end is brighter", not
 from the shift. The sequence file can only give the direction in logical coordinates (readout gradient +723380 Hz/m, no
@@ -39,7 +41,7 @@ both blobs are moved in the same direction by f / 1923.08 pixels, so the midpoin
 the magnitude of the slope should be 0.520 pixel per kHz, and its sign is the direction of the shift.
 
 ### 3 Fixed settings (not changed after seeing the results)
-- Data: the working copy `<working copy of 2026-12-13>\repo\binshift_results\s0\bins12.mat` [local absolute path shortened in this copy]
+- Data: the working copy `bins12.mat` [original analysis of 2026-12-13]
   (uncorrected magnitude images of the 12 bins, each combined over coils by sum of squares, 100x100x12x2x9x2), first
   centre echo, 18 files (9 time points each of PFA and Full). The correspondence of bins and frequencies is taken from
   `binshift_params.m`. [Repository: `data/binshift_bins_echo1.mat`, which holds the first-centre-echo part of the same

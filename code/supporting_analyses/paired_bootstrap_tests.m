@@ -1,4 +1,4 @@
-% Purpose: two-sided paired cluster-bootstrap tests for the two paired comparisons of the manuscript,
+% Purpose: two-sided paired cluster-bootstrap tests for the two paired comparisons of the manuscript
 % computed from the archived statistics (no reconstruction or fitting is rerun):
 %   T1  PFA-SOS minus Full-SOS common calibration coefficient (ms/degC);
 %   T2  between-ROI coefficient of variation (CV) of the four per-ROI slopes, MIP minus SOS (percentage points),
@@ -18,16 +18,14 @@
 %      Addendum (2026-12-16, after the P values were known; see the spec): the same kind of simulation for T1
 %      (equal true common slopes of PFA and Full); its rejection rate is written to the output and stated in
 %      the manuscript.  It uses random numbers drawn after those of the T2 simulation, which is unchanged.
-% Reads output/results/statistics_results_final.mat (run statistics_analysis_final.m first).
-% Output: output/results/numbers_paired_tests.tex and paired_tests_results.txt (project.results); reference copies
-% are in results/.  Nothing in data/ or results/ is written.
+% Output: output/results/numbers_paired_tests.tex and paired_tests_results.txt.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths();
-outdir = project.results;
+outdir = project.variant.mpresults;
 if ~isfolder(outdir), mkdir(outdir); end
 
-S = load(fullfile(project.results,'statistics_results_final.mat'),'loocv_cfg','bootstrap_indices','PAIR_DIFF','PAIR_CI','POOL','SEED','NB');
+S = analysis_stats(project,'loocv_cfg','bootstrap_indices','PAIR_DIFF','PAIR_CI','POOL','SEED','NB');
 names = cellfun(@(c) c{3}, S.loocv_cfg, 'UniformOutput', false);
 get = @(nm) S.loocv_cfg{strcmp(names,nm)};
 c = get('PFA-SOS');  Yps = c{1}; Tp = c{2};
@@ -79,6 +77,9 @@ RHO_ACQ = 0.3;   % noise correlation between the PFA and the Full scan of a time
 null_rate_pair = sim_rate_pair(Tp, Tf, NSIM, BSIM, SIGMA, RHO_ROI, RHO_ACQ, SLOPE);
 
 % ---- report ----------------------------------------------------------------------------------------------
+if project.variant.s
+    save(fullfile(outdir,'paired_tests.mat'),'T1','T2','NB','NSIM','BSIM','null_rate','null_rate_pair','power30');
+end
 fid = fopen(fullfile(outdir,'paired_tests_results.txt'),'w');
 assert(fid > 0,'tests:Fopen','Cannot open paired_tests_results.txt. Fix: close the file or wait for the sync client.');
 for f = [1 fid]

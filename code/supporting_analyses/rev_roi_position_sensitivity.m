@@ -8,11 +8,11 @@
 %   (index-51)*px_100, GRE 128 grid (index-65)*2.  Rod outline for the candidate rules = rod_128 as a rectangle
 %   (rows -28..+52 mm, columns -6..+4 mm; 80 x 10 mm).  Probe-insertion marks and the gel crack come from the
 %   Fig. 1 photograph registered to the rod (data/probe_marks_photo.csv; provenance in its header).
-%   Rule set A (round F of the 2026-11-29 review): GRE window centre 4-14 mm from the rod outline, at the
+%   Rule set A (2026-11-29 position rule): GRE window centre 4-14 mm from the rod outline, at the
 %     relevant rod end (centre row <= -18 mm for the probe-III end, >= +42 mm for the probe-II end), centre within
 %     15 mm of that end's probe hole (set A marks E and F); excluded if the GRE 3x3 window overlaps the rod_128
 %     voxel box, the native 3x3 window overlaps the rod_100 voxel box, or either window overlaps the probe-hole disk.
-%   Rule set B (independent Codex review): the whole 6 x 6 mm GRE window 4-14 mm from the rod outline (closed),
+%   Rule set B (independent position rule): the whole 6 x 6 mm GRE window 4-14 mm from the rod outline (closed),
 %     end = half plane of the rod midpoint, centre within 15 mm of the probe hole (set B: probe II = H7,
 %     probe III = H5 = hole E), excluded if the GRE window touches or overlaps any of the twelve photo marks.
 %   Both sets: excluded if the GRE or the native window touches or overlaps the gel crack (strip along the rod
@@ -53,13 +53,14 @@
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths();
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+vpaths=analysis_variant(); outdir=vpaths.cache;
+if ~isfolder(outdir), mkdir(outdir); end
 if ~isfolder(outdir), mkdir(outdir); end
 
 R   = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'));
-S1f = load(fullfile(project.data,'T2MAP_and_img4i_native100.mat'),'T2MAPsos','reconstruction_frame');
+S1f = load(project.variant.map,'T2MAPsos','reconstruction_frame');
 G   = load(fullfile(project.data,'phaseMAPr_and_magmap.mat'),'phaseMAPr','magmap');
-ST  = load(fullfile(project.results,'statistics_results_final.mat'),'FAR');
+ST  = analysis_stats(project,'FAR');
 g   = analysis_geometry(R,S1f.reconstruction_frame);
 gp  = gre_params(); lam = gp.lam; ALIT = 1e-8;
 mk  = readtable(fullfile(project.data,'probe_marks_photo.csv'),'CommentStyle','#','TextType','string');
@@ -210,7 +211,7 @@ M = put(M,'GreAtTwoLitNineMin','%.0f',min(res(:,6))); M = put(M,'GreAtTwoLitNine
 M = put(M,'GreAtTwoLitEightMin','%.1f',min(res(:,7))); M = put(M,'GreAtTwoLitEightMax','%.1f',max(res(:,7)));
 
 % ---- output
-save(fullfile(outdir,'roi_position_sensitivity.mat'),'C','res','mfwd','dall','gap','pf','mref','nexcl');
+save(fullfile(project.results,'roi_position_sensitivity.mat'),'C','res','mfwd','dall','gap','pf','mref','nexcl');
 f_ = fullfile(project.results,'numbers_roi_position.tex'); fid = fopen(f_,'w');
 for tries = 1:5, if fid > 0, break; end, pause(1); fid = fopen(f_,'w'); end
 assert(fid > 0,'rev:Fopen','Cannot open numbers_roi_position.tex. Fix: close the file or wait for the sync client.');

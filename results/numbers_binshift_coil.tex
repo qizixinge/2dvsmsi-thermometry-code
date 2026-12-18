@@ -1,0 +1,104 @@
+% nBsCoilN = Acquisitions
+% nBsCoilChannels = Receive channels
+% nBsCoilBoth = Negative beats both zero and positive
+% nBsCoilNegOverPos = Negative beats positive
+% nBsCoilNegOverZero = Negative beats zero
+% nBsCoilSlopeMedian = Signed median slope, rows/kHz
+% nBsCoilSlopeMedianPct = Magnitude of signed median / 0.520, percent (number only)
+% nBsCoilSlopeMin = Signed minimum slope, rows/kHz
+% nBsCoilSlopeMinPct = Magnitude of signed minimum / 0.520, percent (number only)
+% nBsCoilSlopeMax = Signed maximum slope, rows/kHz
+% nBsCoilSlopeMaxPct = Magnitude of signed maximum / 0.520, percent (number only)
+% nBsCoilANegOverPos = Separate fit, row < 50, negative beats positive
+% nBsCoilANegOverZero = Separate fit, row < 50, negative beats zero
+% nBsCoilBNegOverPos = Separate fit, row >= 50, negative beats positive
+% nBsCoilBNegOverZero = Separate fit, row >= 50, negative beats zero
+% nBsCoilPositiveSlope = Median slope for positive frequencies alone, rows/kHz
+% nBsCoilNegativeSlope = Median slope for negative frequencies alone, rows/kHz
+% nBsCoilTestMin = Fewest retained bin-pixels per acquisition
+% nBsCoilTestMax = Most retained bin-pixels per acquisition
+% nBsCoilTestTotal = Total retained bin-pixels
+% nBsCoilTrain = Training pixels per acquisition, zero bin
+% nBsCoilBins = Eligible bins including empty ones
+% nBsCoilActiveBins = Bins with retained points across the study
+% nBsCoilMinKHz = Inclusive lower bound on absolute frequency, kHz
+% nBsCoilVarN = Variants other than exchanged column masks
+% nBsCoilVarValidMin = Fewest estimable acquisitions over these variants
+% nBsCoilVarNegOverPosMin = Fewest acquisitions in which negative beats positive, over these variants
+% nBsCoilVarNegOverZeroMinNotDegTwo = Fewest acquisitions in which negative beats zero, over these variants without degree 2
+% nBsCoilDegTwoNegOverZero = Degree 2, negative beats zero
+% nBsCoilSwapTestMin = Exchanged column masks, fewest test bin-pixels
+% nBsCoilSwapTestMax = Exchanged column masks, most test bin-pixels
+% nBsCoilPlantShift = Magnitude of the synthetic shift, rows
+% nBsCoilPlantPosLagOk = Synthetic shift +2: acquisitions whose correlation peak equals the shift
+% nBsCoilPlantPosMin = Synthetic shift +2: smallest estimate, rows
+% nBsCoilPlantPosMax = Synthetic shift +2: largest estimate, rows
+% nBsCoilPlantNegLagOk = Synthetic shift -2: acquisitions whose correlation peak equals the shift
+% nBsCoilPlantNegMin = Synthetic shift -2: smallest estimate, rows
+% nBsCoilPlantNegMax = Synthetic shift -2: largest estimate, rows
+% nBsCoilPlantZeroLagOk = Synthetic shift +0: acquisitions whose correlation peak equals the shift
+% nBsCoilPlantZeroMin = Synthetic shift +0: smallest estimate, rows
+% nBsCoilPlantZeroMax = Synthetic shift +0: largest estimate, rows
+% nBsCoilColNegOverPos = Column control, negative beats positive
+% nBsCoilColSlopeMedian = Column control, median slope, columns/kHz
+% nBsCoilSlopeMedianShort = Signed median slope to two decimals, rows/kHz
+% nBsCoilSlopeMinShort = Signed minimum slope to two decimals, rows/kHz
+% nBsCoilSlopeMaxShort = Signed maximum slope to two decimals, rows/kHz
+% nBsCoilASlopeMedianShort = Separate fit, end A, median slope to two decimals, rows/kHz
+% nBsCoilBSlopeMedianShort = Separate fit, end B, median slope to two decimals, rows/kHz
+% nBsCoilColZeroBest = Column control, zero beats both negative and positive
+% nBsCoilColSlopePositive = Column control, acquisitions with a positive slope
+% nBsCoilColSlopePct = Column control, magnitude of the median slope / 0.520, percent (number only)
+% nBsCoilLowBinPct = Retained bin-pixels from the two bins at the lower frequency bound, percent (number only)
+\newcommand{\nBsCoilN}{18}
+\newcommand{\nBsCoilChannels}{20}
+\newcommand{\nBsCoilBoth}{18}
+\newcommand{\nBsCoilNegOverPos}{18}
+\newcommand{\nBsCoilNegOverZero}{18}
+\newcommand{\nBsCoilSlopeMedian}{-0.4398}
+\newcommand{\nBsCoilSlopeMedianPct}{84.57}
+\newcommand{\nBsCoilSlopeMin}{-0.4770}
+\newcommand{\nBsCoilSlopeMinPct}{91.74}
+\newcommand{\nBsCoilSlopeMax}{-0.4005}
+\newcommand{\nBsCoilSlopeMaxPct}{77.02}
+\newcommand{\nBsCoilANegOverPos}{18}
+\newcommand{\nBsCoilANegOverZero}{18}
+\newcommand{\nBsCoilBNegOverPos}{18}
+\newcommand{\nBsCoilBNegOverZero}{15}
+\newcommand{\nBsCoilPositiveSlope}{-0.3504}
+\newcommand{\nBsCoilNegativeSlope}{-0.8990}
+\newcommand{\nBsCoilTestMin}{193}
+\newcommand{\nBsCoilTestMax}{211}
+\newcommand{\nBsCoilTestTotal}{3615}
+\newcommand{\nBsCoilTrain}{1200}
+\newcommand{\nBsCoilBins}{9}
+\newcommand{\nBsCoilActiveBins}{6}
+\newcommand{\nBsCoilMinKHz}{1.8}
+\newcommand{\nBsCoilVarN}{6}
+\newcommand{\nBsCoilVarValidMin}{18}
+\newcommand{\nBsCoilVarNegOverPosMin}{18}
+\newcommand{\nBsCoilVarNegOverZeroMinNotDegTwo}{18}
+\newcommand{\nBsCoilDegTwoNegOverZero}{4}
+\newcommand{\nBsCoilSwapTestMin}{0}
+\newcommand{\nBsCoilSwapTestMax}{5}
+\newcommand{\nBsCoilPlantShift}{2}
+\newcommand{\nBsCoilPlantPosLagOk}{18}
+\newcommand{\nBsCoilPlantPosMin}{2.13}
+\newcommand{\nBsCoilPlantPosMax}{2.27}
+\newcommand{\nBsCoilPlantNegLagOk}{18}
+\newcommand{\nBsCoilPlantNegMin}{-1.80}
+\newcommand{\nBsCoilPlantNegMax}{-1.64}
+\newcommand{\nBsCoilPlantZeroLagOk}{18}
+\newcommand{\nBsCoilPlantZeroMin}{0.13}
+\newcommand{\nBsCoilPlantZeroMax}{0.27}
+\newcommand{\nBsCoilColNegOverPos}{0}
+\newcommand{\nBsCoilColSlopeMedian}{0.057}
+\newcommand{\nBsCoilSlopeMedianShort}{-0.44}
+\newcommand{\nBsCoilSlopeMinShort}{-0.48}
+\newcommand{\nBsCoilSlopeMaxShort}{-0.40}
+\newcommand{\nBsCoilASlopeMedianShort}{-0.67}
+\newcommand{\nBsCoilBSlopeMedianShort}{-0.33}
+\newcommand{\nBsCoilColZeroBest}{18}
+\newcommand{\nBsCoilColSlopePositive}{18}
+\newcommand{\nBsCoilColSlopePct}{11}
+\newcommand{\nBsCoilLowBinPct}{67}

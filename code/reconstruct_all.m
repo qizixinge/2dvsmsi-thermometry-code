@@ -6,16 +6,16 @@
 %
 % PART A  2DVSMSI: 9 time points x {PFA, Full} -> MIP and SOS T2 maps on the
 %         NATIVE 100x100 grid.  No interpolation.  Writes
-%         T2MAP_and_img4i_native100.mat.
+%         a separate validation copy under VSMSI_REV_DIR.
 % PART B  PRF/GRE : 9 phase DICOMs (acquisitions 1-9) -> phaseMAPr (128x128x9, radians), plus the
-%         GRE magnitude image (series 0016 = acquisition 2; no other GRE magnitude exists).  Writes phaseMAPr_and_magmap.mat.
+%         GRE magnitude image (series 0016 = acquisition 2; no other GRE magnitude exists).  Validates the archived GRE arrays.
 %
 % ROI coordinates and probe temperatures live in ROI_and_tempr_resolved.mat
 % and are NOT touched here; nothing in this file adds a manual offset.
 %
 % 2026-11-05: acquisition 1 added (time points 1-9 = acquisitions 1-9).
 % Part A also stores fit_seconds (time point x [PFA Full] x [MIP SOS]), the
-% RDNLS fitting time parsed from MAP's RDNLS_TIMING output.
+% RDNLS fitting times measured in binshift_reconstruct.
 %
 % Runtime: ~10-20 min for Part A (POCS on 9 PFA datasets).  Part B is seconds.
 % Set RUN_A / RUN_B below to skip a part whose output already exists.
@@ -60,24 +60,48 @@ if RUN_A
     img4isos = zeros(N,N,num,3);
     fit_seconds = zeros(num,2,2);    % time point x [PFA Full] x [MIP SOS]
 
-    fprintf('--- Part A: 2DVSMSI reconstruction at native %dx%d ---\n', N, N);
+    v = project.variant;
+    if ~isfolder(v.cache), mkdir(v.cache); end
     for t = 1:num
-        txt = evalc('[a,b,c,d] = MAP(NECHO,NBINS,0.6,fullfile(project.raw,files_pfa{t}),0)');
-        fit_seconds(t,1,:) = parse_fit_seconds(txt);  fprintf('%s',txt);
-        img4i(:,:,t,1)=a; img4isos(:,:,t,1)=b; T2MAP(:,:,t,1)=c; T2MAPsos(:,:,t,1)=d;
-        txt = evalc('[a,b,c,d] = MAP(NECHO,NBINS,1,fullfile(project.raw,files_full{t}),0)');
-        fit_seconds(t,2,:) = parse_fit_seconds(txt);  fprintf('%s',txt);
-        img4i(:,:,t,3)=a; img4isos(:,:,t,3)=b; T2MAP(:,:,t,3)=c; T2MAPsos(:,:,t,3)=d;
-        fprintf('  time point %d/%d done\n', t, num);
+        for a = 1:2
+            names = {files_pfa{t},files_full{t}};
+            rawfile = fullfile(project.raw,names{a});
+            pff = [0.6 1];
+            chunk = fullfile(v.cache,sprintf('acq_%d_%d.mat',t,a));
+            assert(isfile(rawfile),'Missing %s. Put the 18 .dat files in data/ or set VSMSI_RAW_DIR.',rawfile);
+            raw_hash = binshift_sha256(rawfile);
+            if isfile(chunk)
+                z=load(chunk);
+                assert(strcmp(z.raw_hash,raw_hash) && z.r.s==v.s,'Use a fresh VSMSI_REV_DIR for changed inputs.');
+                r=z.r;
+            else
+                r=binshift_reconstruct(rawfile,pff(a),v.s);
+                r=rmfield(r,'bins');
+                save(chunk,'r','raw_hash');
+            end
+            j = 2*a-1;
+            fit_seconds(t,a,:)=r.fit_seconds;
+            img4i(:,:,t,j)=r.img4i; img4isos(:,:,t,j)=r.img4isos;
+            T2MAP(:,:,t,j)=r.T2MAP; T2MAPsos(:,:,t,j)=r.T2MAPsos;
+            fprintf('%s TP%d method %d done %s\n',v.variant,t,a,datestr(now,31));
+        end
     end
     reconstruction_frame='centered-fft-v1';
-    save(fullfile(project.data,'T2MAP_and_img4i_native100.mat'),'reconstruction_frame','T2MAP','T2MAPsos','img4i','img4isos','num','fit_seconds','files_pfa','files_full','-v7.3');
-    fprintf('wrote T2MAP_and_img4i_native100.mat  (%dx%d x %d x 3)\n\n', N, N, num);
+    output=fullfile(fileparts(v.cache),[v.variant '.mat']);
+    fields={'reconstruction_frame','T2MAP','T2MAPsos','img4i','img4isos','num','fit_seconds','files_pfa','files_full'};
+    if v.s
+        P=binshift_params(fullfile(project.root,'sequence'));
+        binshift_freq_hz=P.freq_hz; binshift_method='kspace'; binshift_s=v.s;
+        fields=[fields {'binshift_freq_hz','binshift_method','binshift_s'}];
+    end
+    save(output,fields{:},'-v7.3');
+    original=load(v.map);
+    for key=setdiff(fields,{'fit_seconds'})
+        assert(isequal(original.(key{1}),eval(key{1})),'Reconstruction mismatch in %s. Check raw files and empty-cache replay.',key{1});
+    end
+    fprintf('PASS %s: all archived arrays except fit_seconds identical\n',output);
 end
 
-%% ========================================================================
-%  PART B  PRF / GRE phase maps from DICOM
-%% ========================================================================
 if RUN_B
     % Phase DICOMs in cooling order (series 0015, 0017, 0019, ..., 0031; acquisitions 1-9).
     % The scanner stores phase as a 12-bit unsigned integer; the DICOM header gives the fixed rescale
@@ -114,16 +138,7 @@ if RUN_B
         phaseMAPr(:,:,t) = value/4096*pi;                           % radians, [-pi, pi)
     end
     magmap = dicomread(fullfile(project.data,dicom_mag));
-    save(fullfile(project.data,'phaseMAPr_and_magmap.mat'),'phaseMAPr','magmap');
-    fprintf('wrote phaseMAPr_and_magmap.mat  (128x128 x %d)\n', num);
-end
-
-fprintf('\nNext: run statistics_analysis_final.m\n');
-
-
-function s = parse_fit_seconds(txt)
-% [MIP SOS] seconds from MAP's 'RDNLS_TIMING pff=.. MIP=.. s SOS=.. s' line.
-tok = regexp(txt,'MIP=([\d.]+) s SOS=([\d.]+) s','tokens','once');
-if isempty(tok), error('reconstruct_all:NoTiming','MAP printed no RDNLS_TIMING line. Fix: check MAP.m still prints it.'); end
-s = str2double(tok);
+    gre=load(fullfile(project.data,'phaseMAPr_and_magmap.mat'));
+    assert(isequal(phaseMAPr,gre.phaseMAPr) && isequal(magmap,gre.magmap),'Check DICOM series and phase scaling.');
+    disp('PASS archived GRE arrays');
 end

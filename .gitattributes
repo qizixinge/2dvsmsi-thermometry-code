@@ -1,0 +1,8 @@
+# Preserve the generator's output bytes across Windows checkouts.
+results/**/*.tex text eol=lf
+results/**/*.txt text eol=lf
+results/numbers_binshift_coil.tex text eol=crlf
+results/binshift_coil_results.txt text eol=crlf
+results/statistics_independent_verification.json text eol=crlf
+# Keep the historical baseline as checked out in the original release.
+results/numbers_binshift.tex text eol=crlf

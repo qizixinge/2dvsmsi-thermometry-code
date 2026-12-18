@@ -8,12 +8,13 @@
 % replicas, i.e. 1:2), PR_VARIANTS (subset of {'PFA','Full'}), PR_TP (time point index),
 % PR_OVERWRITE (default false: a chunk whose file already exists is skipped, so the script
 % can simply be run again after an interruption; each chunk has a fixed seed).
-% Output: VSMSI_REV_DIR/pseudoreplica/<variant>_tp<k>_chunk<j>.mat
+% Output: <variant cache>/pseudoreplica/<variant>_tp<k>_chunk<j>.mat
 % Run time on the laptop of the paper: about 10 min per 100 PFA replicas, 2.5 min per 100 Full.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths(); addpath(project.mapvbvd);
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+outdir = project.variant.cache;
+variant = project.variant.variant; map_sha256 = project.variant.map_sha256;
 prdir = fullfile(outdir,'pseudoreplica'); if ~isfolder(prdir), mkdir(prdir); end
 if ~exist('PR_NR','var'), PR_NR = 100; end
 if ~exist('PR_NR_MAX','var'), PR_NR_MAX = 200; end   % replicas per variant used by rev_pseudoreplica_analysis.m
@@ -35,6 +36,9 @@ files_full = {'meas_MID00572_FID02830_pulseq.dat','meas_MID00578_FID02836_pulseq
 % ---- noise model: channel covariance from noise-only spectral bins of the
 %      fully sampled acquisition, central readout rows (flat receiver passband)
 nm_file = fullfile(prdir,'noise_model_bins.mat');
+assert(PR_NR==100 && PR_NR_MAX==200 && PR_TP==3,'Use two 100-replica chunks per acquisition at TP3.');
+model_file=files_full{PR_TP};
+model_raw_sha256=binshift_sha256(fullfile(project.raw,model_file));
 if ~isfile(nm_file)
     tw = mapVBVD(fullfile(project.raw,files_full{PR_TP})); raw = tw{end}.image(); clear tw
     ims = rev_recon_channels(raw,10,1,12,1);
@@ -46,11 +50,15 @@ if ~isfile(nm_file)
     Psi_img = (x*x')/size(x,2);
     Psi_k = Psi_img*numel(c(1,:,:,1));                 % ifft2 scaling: var_img = var_k/(Nx*Ny)
     prof = squeeze(mean(abs(c(:,:,:,noise_bins)).^2,[1 3 4]));
-    save(nm_file,'Psi_img','Psi_k','noise_bins','rows_flat','prof','E');
+    save(nm_file,'Psi_img','Psi_k','noise_bins','rows_flat','prof','E','variant','map_sha256','model_file','model_raw_sha256');
     fprintf('noise model: bins %s (relative energy %s), rows %d-%d, %d samples\n', mat2str(noise_bins), ...
         mat2str(round(E(noise_bins)'/min(E),2)), rows_flat(1), rows_flat(end), size(x,2));
 end
-load(nm_file,'Psi_k');
+model=load(nm_file);
+assert(isfield(model,'variant') && strcmp(model.variant,variant) && strcmp(model.map_sha256,map_sha256) && ...
+    strcmp(model.model_raw_sha256,model_raw_sha256),'Use a fresh VSMSI_REV_DIR and rebuild the model.');
+Psi_k=model.Psi_k;
+model_sha256=binshift_sha256(nm_file);
 L = chol((Psi_k+Psi_k')/2,'lower');
 
 for v = 1:numel(PR_VARIANTS)
@@ -72,9 +80,10 @@ for v = 1:numel(PR_VARIANTS)
     T2s = zeros(100,100,PR_NR,'single'); T2m = T2s;
     t0 = tic;
     for r = 1:PR_NR
+        if mod(r,10)==1, fprintf('%s chunk %d replica %d at %s\n',vn,chunk,r,datestr(now,31)); end
         w = L*(randn(nc,nx*nl)+1i*randn(nc,nx*nl))/sqrt(2);
         w = permute(reshape(w,nc,nx,nl),[2 1 3]);
-        ims = rev_recon_channels(raw0+w,10,1,12,pff);
+        ims = rev_recon_channels(raw0+w,10,1,12,pff,project.variant.s);
         mag = squeeze(sqrt(sum(abs(ims).^2,1)));
         s = squeeze(sqrt(sum(mag(:,:,:,2:4).^2,3)));
         m = squeeze(max(mag(:,:,:,2:4),[],3));
@@ -83,6 +92,6 @@ for v = 1:numel(PR_VARIANTS)
         T2m(:,:,r) = reshape(rev_t2fit(reshape(m,[],3)),100,100);
     end
     fprintf('%s tp%d chunk %d: %d replicas in %.0f s (seed %d)\n', vn, PR_TP, chunk, PR_NR, toc(t0), seed);
-    save(fullfile(prdir,sprintf('%s_tp%d_chunk%d.mat',vn,PR_TP,chunk)),'sos3','mip3','T2s','T2m','seed','pff','fn','-v7.3');
+    save(fullfile(prdir,sprintf('%s_tp%d_chunk%d.mat',vn,PR_TP,chunk)),'sos3','mip3','T2s','T2m','seed','pff','fn','variant','map_sha256','model_sha256','-v7.3');
     end
 end

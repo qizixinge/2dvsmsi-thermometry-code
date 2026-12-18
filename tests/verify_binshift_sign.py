@@ -23,7 +23,7 @@ base = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser()
 ap.add_argument('--results', default=str(base / 'results'),
                 help='folder with binshift_results.txt and numbers_binshift.tex (default: the reference copies in results/; '
-                     'use output/results for a regenerated run)')
+                     'use the archived baseline here)')
 ap.add_argument('--data', default=str(base / 'data' / 'binshift_bins_echo1.mat'))
 args = ap.parse_args()
 results = Path(args.results)
@@ -138,7 +138,7 @@ mat = loadmat(args.data)
 bins = np.asarray(mat['bins'])
 f_khz = np.asarray(mat['freq_hz'], float).ravel() / 1000.0
 if bins.shape != (100, 100, 12, 9, 2) or f_khz.size != 12:
-    fail(f'unexpected data shape {bins.shape} / {f_khz.size} frequencies. Fix: rebuild data/binshift_bins_echo1.mat with binshift_sensitivity.m.')
+    fail(f'unexpected data shape {bins.shape} / {f_khz.size} frequencies. Fix: restore data/binshift_bins_echo1.mat from the release.')
     sys.exit(1)
 R = sign_test(bins, f_khz)
 print(f'recomputed: mean k {R["mean"]:+.6f} px/kHz, 95% interval [{R["lo"]:+.6f}, {R["hi"]:+.6f}], n {R["n"]}, '
@@ -162,13 +162,13 @@ elif max(bw) - min(bw) > 1e-9:
 txt_file = results / 'binshift_results.txt'
 tex_file = results / 'numbers_binshift.tex'
 if not txt_file.is_file() or not tex_file.is_file():
-    print(f'FAIL: {txt_file} or {tex_file} missing. Fix: run code/supporting_analyses/binshift_sensitivity.m first.')
+    print(f'FAIL: {txt_file} or {tex_file} missing. Fix: restore both historical reference files from results/.')
     sys.exit(1)
 txt = txt_file.read_text(encoding='utf-8')
 names = {'PFA': 0, 'Full': 1}
 rows = re.findall(r'^slope tp (\d) (PFA|Full)\s+k (\S+) kp (\S+) bins (\d+)', txt, re.M)
 if len(rows) != 18:
-    fail(f'{len(rows)} per-file slope lines in {txt_file.name}, expected 18. Fix: rerun the MATLAB script.')
+    fail(f'{len(rows)} per-file slope lines in {txt_file.name}, expected 18. Fix: restore the historical reference files.')
 worst_k = worst_kp = 0.0
 for tp, var, ks, kps, nb in rows:
     i, v = int(tp) - 1, names[var]
@@ -232,7 +232,7 @@ if bw:
                    'nBsMaxBinKhz': f'{f_max:.1f}', 'nBsMaxShiftPx': f'{f_max * theory:.1f}'})
 for k, v in expect.items():
     if k not in mac:
-        fail(f'macro \\{k} missing from numbers_binshift.tex. Fix: rerun the MATLAB script.')
+        fail(f'macro \\{k} missing from numbers_binshift.tex. Fix: restore the historical reference files.')
     elif mac[k] != v:
         fail(f'\\{k} = {mac[k]} in numbers_binshift.tex, recomputed {v}. Fix: find which implementation departs from the specification.')
 print(f'{len(expect)} macros of the sign test and the sequence constants compared')

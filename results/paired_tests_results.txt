@@ -1,7 +1,7 @@
 Paired cluster-bootstrap tests (archived draws: seed 20260830, 20000 replicates; two-sided)
-T1 PFA-SOS minus Full-SOS common coefficient: 0.0635 ms/degC, 95% CI [-0.0219, 0.1444], P = 0.1275 (20000 valid draws; 1274 <= 0, 18726 >= 0)
-T2 PFA  CV MIP 34.78% minus CV SOS 8.72% = 26.06 points, 95% CI [13.54, 36.13], P = 0.00010 (20000 valid draws; 0 <= 0, 20000 >= 0)
-T2 Full CV MIP 23.36% minus CV SOS 8.98% = 14.38 points, 95% CI [2.06, 29.06], P = 0.03080 (20000 valid draws; 307 <= 0, 19693 >= 0)
+T1 PFA-SOS minus Full-SOS common coefficient: 0.0680 ms/degC, 95% CI [-0.0101, 0.1438], P = 0.0788 (20000 valid draws; 787 <= 0, 19213 >= 0)
+T2 PFA  CV MIP 23.26% minus CV SOS 8.53% = 14.73 points, 95% CI [7.90, 25.02], P = 0.00610 (20000 valid draws; 60 <= 0, 19940 >= 0)
+T2 Full CV MIP 24.39% minus CV SOS 8.81% = 15.58 points, 95% CI [3.43, 30.07], P = 0.02180 (20000 valid draws; 217 <= 0, 19783 >= 0)
 A1-A3 passed.
 A4 simulated data (1500 data sets, 1000 draws each; noise SD 0.20 ms, between-ROI noise correlation 0.4, SOS-MIP noise correlation 0.5, seed 20260831):
    rejection rate at 0.05 without a true difference: 0.009

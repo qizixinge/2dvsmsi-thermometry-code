@@ -6,16 +6,30 @@ here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 if ~exist('PR_TP','var'), PR_TP = 3; end     % time point of the replicas (rev_pseudoreplica.m)
 if ~exist('PR_NR_MAX','var'), PR_NR_MAX = 200; end   % replicas used per variant (chunk order, first PR_NR_MAX)
-project = project_paths();
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+vpaths=analysis_variant(); outdir=vpaths.cache;
+if ~isfolder(outdir), mkdir(outdir); end
 prdir = fullfile(outdir,'pseudoreplica');
-S1f = load(fullfile(project.data,'T2MAP_and_img4i_native100.mat'),'T2MAP','T2MAPsos','img4isos','img4i','reconstruction_frame');
+project = project_paths();
+S1f = load(project.variant.map,'T2MAP','T2MAPsos','img4isos','img4i','reconstruction_frame');
 R = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'));
 S3f = load(fullfile(project.data,'YX.mat'),'yangaib');
-ST = load(fullfile(project.results,'statistics_results_final.mat'),'POOL');
-g = analysis_geometry(R,S1f.reconstruction_frame);
-m_pool = [ST.POOL(1).pooled ST.POOL(2).pooled];          % PFA-SOS, Full-SOS (ms/degC)
 
+g = analysis_geometry(R,S1f.reconstruction_frame);
+% Compute only the two slopes, before any manuscript outputs exist.
+yp=tempfitT2old(S1f.T2MAPsos(:,:,:,1),g.pfa_series{:},R.temp1);
+yf=tempfitT2old(S1f.T2MAPsos(:,:,:,3),g.full_series{:},R.temp3);
+[~,mp]=common_fit(yp,R.temp1);
+[~,mf]=common_fit(yf,R.temp3);
+m_pool=[mp mf];
+variant=project.variant.variant; map_sha256=project.variant.map_sha256;
+model_path=fullfile(prdir,'noise_model_bins.mat');
+model=load(model_path);
+model_sha256=binshift_sha256(model_path);
+fixmsg='Rebuild both chunks per acquisition in a new VSMSI_REV_DIR.';
+assert(isfield(model,'variant') && strcmp(model.variant,variant) && strcmp(model.map_sha256,map_sha256) && ...
+    strcmp(model.model_file,'meas_MID00584_FID02842_pulseq.dat') && ...
+    strcmp(model.model_raw_sha256,binshift_sha256(fullfile(project.raw,model.model_file))),fixmsg);
+assert(PR_TP==3 && PR_NR_MAX==200,fixmsg);
 edge_noise = @(im) max([reshape(im(1:10,:),[],1); reshape(im(end-9:end,:),[],1); reshape(im(:,1:10),[],1); reshape(im(:,end-9:end),[],1)]);
 noise_sos = edge_noise(double(S1f.img4isos(:,:,PR_TP,1)));
 [ri,ci] = ndgrid(1:100,1:100);
@@ -31,10 +45,22 @@ OUT = struct();
 for v = 1:2
     vn = variants{v,1}; vi = variants{v,2}; roi = variants{v,3};
     d = dir(fullfile(prdir,sprintf('%s_tp%d_chunk*.mat',vn,PR_TP)));
-    d = d(~contains({d.name},'chunk99'));
+    assert(numel(d)==2,fixmsg);
     sos3 = []; mip3 = []; T2s = []; T2m = [];
     for j = 1:numel(d)
-        X = load(fullfile(prdir,d(j).name));
+        file=fullfile(prdir,d(j).name);
+        X=load(file);
+        expected_pff=[0.6 1];
+        expected_files={'meas_MID00582_FID02840_pulseq.dat','meas_MID00584_FID02842_pulseq.dat'};
+        assert(strcmp(X.fn,expected_files{v}) && X.pff==expected_pff(v),fixmsg);
+        assert(isfield(X,'variant') && strcmp(X.variant,variant) && strcmp(X.map_sha256,map_sha256) && ...
+            strcmp(X.model_sha256,model_sha256) && X.seed==20261012+1000*(v==2)+300+j && ...
+            strcmp(d(j).name,sprintf('%s_tp3_chunk%d.mat',vn,j)),fixmsg);
+        for key={'sos3','mip3','T2s','T2m'}
+            arr=X.(key{1});
+            assert(size(arr,ndims(arr))==100 && all(isfinite(arr),'all'),fixmsg);
+        end
+        chunk_sha256{v,j}=binshift_sha256(file);
         sos3 = cat(4,sos3,double(X.sos3)); mip3 = cat(4,mip3,double(X.mip3));
         T2s = cat(3,T2s,double(X.T2s)); T2m = cat(3,T2m,double(X.T2m));
     end
@@ -109,7 +135,7 @@ for T2 = [50 70 90]
             sum(gg.^2)/sum(gg)^2, mat2str(rho,3));
     end
 end
-save(fullfile(outdir,'pseudoreplica_summary.mat'),'OUT');
+save(fullfile(outdir,'pseudoreplica_summary.mat'),'OUT','variant','map_sha256','m_pool','model','model_sha256','chunk_sha256');
 
 function [ro,pe,dg] = lagz(M,mask)
 Z = (M - mean(M,3))./std(M,0,3);

@@ -2,12 +2,13 @@
 % Repeats the per-ROI PRF calibration and the leave-one-time-point-out
 % cross-validation of statistics_analysis_final.m with time points 1-9 (primary
 % analysis) and without time point 2 (1,3-9).  Prints coefficients and LOOCV RMSE,
-% writes gre_calibration_sensitivity.mat to VSMSI_REV_DIR (or ./out) and the macros
+% writes gre_calibration_sensitivity.mat to the variant cache and the macros
 % to output/results/numbers_gre_sensitivity.tex.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths();
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+vpaths=analysis_variant(); outdir=vpaths.cache;
+if ~isfolder(outdir), mkdir(outdir); end
 if ~isfolder(outdir), mkdir(outdir); end
 
 R = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'));

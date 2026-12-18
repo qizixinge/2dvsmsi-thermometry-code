@@ -1,0 +1,90 @@
+Sensitivity only: s=-1, kspace before POCS, native 100 x 100, MATLAB 9.14.0.2206163 (R2023a)
+Time points 1-9, BA/Deming [3 4 5 6 7 8 9], bootstrap seed 20260830, draws 20000
+ROI centres (row,column): PFA [56 43;74 52;37 47;40 61] Full [56 42;74 51;37 46;40 60] GRE [71 54;95 64;47 59;51 78]
+Historical noise and repeat summaries only for isolated script compatibility. No SNR or repeat estimates exported.
+Echo 1 midpoint regression: n=18 mean k=-0.990383444 px/kHz
+Time point, acquisition, raw SHA-256, slope (px/kHz), fitted bins
+1 meas_MID00570_FID02828_pulseq.dat cb7a61ead2dc1f4f062b1c5d14ce8850a7629e69435d74600e36157c55450179 -1.008427977 3
+1 meas_MID00572_FID02830_pulseq.dat 95dec6da1b030b38973029274e8ea31d933180196420d8b4988cade94637635f -0.990668567 4
+2 meas_MID00576_FID02834_pulseq.dat 8e48e999b13e8ed4821cfce36acc660aca6289db9decfb96775380147a21f789 -0.985871784 4
+2 meas_MID00578_FID02836_pulseq.dat 48cb802101bbb52fb27dcd7b112e430a0d94b740417fbb00c4b3a2fbe678cbad -0.991053016 4
+3 meas_MID00582_FID02840_pulseq.dat 44754a7f3cfb45d175afd2e59fdf1ce99b2648b83e8e782b69ab3bf907f56559 -0.988665367 4
+3 meas_MID00584_FID02842_pulseq.dat 5fc88434cbb13acfba30e6240f684611b7906a9ea029c706bbc4427ad0433e7f -0.991895457 4
+4 meas_MID00588_FID02846_pulseq.dat bf9991ae7646b7c54329978e5dfe065562b8ccb0c874230c4c92a9655682bd80 -0.984959451 4
+4 meas_MID00590_FID02848_pulseq.dat 1fd65b2ff4d18e9fde9c9672cfea858aada50d6961622efbe066d774c7331512 -0.992166715 4
+5 meas_MID00594_FID02852_pulseq.dat 9ce87cf550fe047a1698e47e3b4f3b874aaf8fb9f2897dea1aa26f5f035505d2 -0.985671695 4
+5 meas_MID00596_FID02854_pulseq.dat 9f72c11f3f577ea4e4bfafb2e33a0ed6611fa0db5ffa52a7b6a776ce32b719a5 -0.991686664 4
+6 meas_MID00600_FID02858_pulseq.dat 04a64b8d22bfa15e35adbea61e671d4f43b7de1a4d5613ed615600d1aa280c25 -0.988793643 4
+6 meas_MID00602_FID02860_pulseq.dat 82bf585b9d4c6cff87387cdbc3ea59852bc05645f983bd7115c63272151c02d4 -0.992011060 4
+7 meas_MID00606_FID02864_pulseq.dat a5c8de197c54fca2d4527073426191025ef548f90bd3d8a1a9b47b3a9c778f00 -0.987168939 4
+7 meas_MID00608_FID02866_pulseq.dat 640595912eb1cf4912aa78f53d1863bf574630621588d57b8eb13eda5769d303 -0.991543151 4
+8 meas_MID00612_FID02870_pulseq.dat 119073910f595e221bf590480536864d3dc1ebd47ffafb8ab90860c779b741b8 -0.985157122 4
+8 meas_MID00614_FID02872_pulseq.dat 87ff5354552a8273cfb7ad5ad63d6d607e21c0873025e73c0a129e5488a8b1a2 -0.991769585 4
+9 meas_MID00618_FID02876_pulseq.dat 73630d66d7b5834b7bb8e9320c28f3c82216403173fcab65f17ac08f0c709cab -0.986825432 4
+9 meas_MID00620_FID02878_pulseq.dat 3884869d10fe9de94a6b6f86ca02a67a47ddbd3ae9945ce365470e6887704fde -0.992566363 4
+Input SHA-256 map.mat f9adbbe1ace1e8ab818f56d818b5493024cc7d197d6e86a8a14063c2ab0185fb
+Input SHA-256 noise_dependence_summary.mat b001d5a071bdd6cb5a9292ae9b9b99574727f0406b9377ce7b9a1e16e24eb460
+Input SHA-256 rev_2b_blocks.mat f07a127a0afbd11d3c9cc4a169b868f899e4df4fbff35a51a801c33a33401b3f
+Input SHA-256 ROI_and_tempr_resolved.mat e1c837d47b2f9437e538439e934f3cf156f0c7cf98c8a370555c827fa3f5ef5e
+Input SHA-256 YX.mat 6efe3dc7d690ce66066bf0f637b1dfd30ccb4dee0ccf9daa7141707d12bdc94b
+Input SHA-256 phaseMAPr_and_magmap.mat ef6758ac7964a081c9cae0bed689f09f26d26cb4ed51f3fc385914862ed8ec16
+\newcommand{\nOppBaLoaFull}{1.68}
+\newcommand{\nOppBaLoaPfa}{1.51}
+\newcommand{\nOppCvFullMip}{12.9}
+\newcommand{\nOppCvFullSos}{8.0}
+\newcommand{\nOppCvPfaMip}{24.4}
+\newcommand{\nOppCvPfaSos}{9.1}
+\newcommand{\nOppDemFull}{0.72}
+\newcommand{\nOppDemHiFull}{1.07}
+\newcommand{\nOppDemHiPfa}{1.33}
+\newcommand{\nOppDemLoFull}{0.33}
+\newcommand{\nOppDemLoPfa}{0.62}
+\newcommand{\nOppDemPfa}{0.88}
+\newcommand{\nOppFarRmseFullFwdII}{1.03}
+\newcommand{\nOppFarRmseFullFwdIII}{0.89}
+\newcommand{\nOppFarRmsePfaFwdII}{0.94}
+\newcommand{\nOppFarRmsePfaFwdIII}{0.63}
+\newcommand{\nOppNbrCvMedFullMip}{20.9}
+\newcommand{\nOppNbrCvMedFullSos}{11.4}
+\newcommand{\nOppNbrCvMedPfaMip}{23.3}
+\newcommand{\nOppNbrCvMedPfaSos}{12.4}
+\newcommand{\nOppNbrRmsMedFullSos}{0.82}
+\newcommand{\nOppNbrRmsMedPfaSos}{0.70}
+\newcommand{\nOppNbrSosLtMipFull}{98}
+\newcommand{\nOppNbrSosLtMipPfa}{97}
+\newcommand{\nOppPairDiff}{0.067}
+\newcommand{\nOppPairDiffHi}{0.158}
+\newcommand{\nOppPairDiffLo}{-0.029}
+\newcommand{\nOppPoolFullSos}{0.3733}
+\newcommand{\nOppPoolHiFullSos}{0.4200}
+\newcommand{\nOppPoolHiPfaSos}{0.5046}
+\newcommand{\nOppPoolLoFullSos}{0.2957}
+\newcommand{\nOppPoolLoPfaSos}{0.3629}
+\newcommand{\nOppPoolPfaSos}{0.4403}
+\newcommand{\nOppRmsNearFullSos}{0.98}
+\newcommand{\nOppRmsNearPfaSos}{0.67}
+\newcommand{\nOppRmsOverallCommonFullMip}{0.66}
+\newcommand{\nOppRmsOverallCommonFullSos}{0.73}
+\newcommand{\nOppRmsOverallCommonPfaMip}{0.79}
+\newcommand{\nOppRmsOverallCommonPfaSos}{0.68}
+\newcommand{\nOppRmsOverallFullMip}{0.61}
+\newcommand{\nOppRmsOverallFullSos}{0.75}
+\newcommand{\nOppRmsOverallPfaMip}{0.70}
+\newcommand{\nOppRmsOverallPfaSos}{0.66}
+\newcommand{\nOppRmsRemoteFullSos}{0.41}
+\newcommand{\nOppRmsRemotePfaSos}{0.65}
+\newcommand{\nOppRmseMaxMip}{0.85}
+\newcommand{\nOppRmseMaxSos}{1.16}
+\newcommand{\nOppRmseMinMip}{0.42}
+\newcommand{\nOppRmseMinSos}{0.41}
+\newcommand{\nOppSdFitSosMax}{0.81}
+\newcommand{\nOppSdFitSosMin}{0.32}
+\newcommand{\nOppTestCvDiffFull}{5.0}
+\newcommand{\nOppTestCvDiffHiFull}{9.4}
+\newcommand{\nOppTestCvDiffHiPFA}{25.2}
+\newcommand{\nOppTestCvDiffLoFull}{-3.2}
+\newcommand{\nOppTestCvDiffLoPFA}{5.4}
+\newcommand{\nOppTestCvDiffPFA}{15.3}
+\newcommand{\nOppTestCvPrelFull}{=0.21}
+\newcommand{\nOppTestCvPrelPFA}{=0.018}
+\newcommand{\nOppTestPairPrel}{=0.15}

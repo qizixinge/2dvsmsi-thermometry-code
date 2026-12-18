@@ -5,8 +5,8 @@ function [img4is,img4isoss,T2MAPs,T2MAPsoss] = MAP(necho,bins,pff,file,filt)
 nsa=1;
 twxh054=mapVBVD(file);%for example 'meas_MID00613_FID02871_pulseq.dat'
 rawdatah054=twxh054{end}.image();
-img4i = dataprocessing(rawdatah054,necho,nsa,bins,pff);
-img4isos=dataSOS(rawdatah054,necho,nsa,bins,pff);
+v=analysis_variant();
+[img4isos,img4i]=binshift_dataSOS(rawdatah054,necho,nsa,bins,pff,v.s,'kspace');
 h=ones(3,3)/9;
 % if filt==1
 %     for idx=1:4

@@ -141,16 +141,11 @@ BOX_ROWS_128 = 51:90;  BOX_COLS_128 = 45:50;
 % Native-grid rod and ROI coordinates are resolved by analysis_geometry.
 
 % ---- data -----------------------------------------------------------------
-S1f = load(fullfile(project.data,'T2MAP_and_img4i_native100.mat'), 'T2MAP','T2MAPsos','img4i','img4isos','reconstruction_frame','fit_seconds');
+S1f = load(project.variant.map, 'T2MAP','T2MAPsos','img4i','img4isos','reconstruction_frame','fit_seconds');
 R   = load(fullfile(project.data,'ROI_and_tempr_resolved.mat'));
 S3f = load(fullfile(project.data,'YX.mat'), 'X','Y','yangaib');
 S4f = load(fullfile(project.data,'phaseMAPr_and_magmap.mat'), 'phaseMAPr','magmap');
-ND  = load(fullfile(project.data,'noise_dependence_summary.mat'));
-if ~isfield(ND,'tp') || ND.tp ~= TP_CMP
-    warning('stats:SnrTimePoint',['noise_dependence_summary.mat was not computed at time point %d. SNR entries are set to NaN. ' ...
-        'Fix: run rev_pseudoreplica.m (PR_TP=%d), rev_pseudoreplica_analysis.m and rev_write_dependence_summary.m, then rerun this script.'],TP_CMP,TP_CMP);
-    ND.snr_replica = nan(1,4);
-end
+[inputs,ND,B2B]=analysis_inputs(project);
 
 T2MAP    = double(S1f.T2MAP);       % MIP bin combination, 100x100x9x3
 T2MAPsos = double(S1f.T2MAPsos);    % SOS bin combination
@@ -448,6 +443,9 @@ fprintf('display threshold %dx edge max: PFA %.4g (%.1f%% of ref. rectangle) | F
 
 Tref_pfa  = mean(temp1(BA_TPS,:),'all');  Tref_full = mean(temp3(BA_TPS,:),'all');  Tref_prf = mean(temprp1(BA_TPS,:),'all');
 m_pfa  = POOL(1).pooled;   m_full = POOL(2).pooled;     % pooled SOS slopes
+if project.variant.s
+    assert(isequal([m_pfa m_full],ND.m_pool),'Slope mismatch. Rerun the replica analysis with these maps and probes.');
+end
 a_prf  = mean(ALPHA_PAPER([1 4]));                       % remote-ROI alpha
 
 [T_pfa,  mk_pfa,  dT_pfa ] = t2_maps(T2MAPsos(:,:,:,1), img4isos(:,:,TP_CMP,1), m_pfa,  Tref_pfa,  oil2d_pfa,  noise_pfa,  NOISE_FACTOR, TP_CMP, BA_TPS);
@@ -847,14 +845,6 @@ fprintf('shifted towards the rod (drow < 0): PFA slope %.3f-%.3f LOOCV %.2f-%.2f
 % (difference of two independent measurements), pooled over 9 scans x 4 ROIs.  Block 1 alone is also
 % analysed as a second PFA calibration series with the S1b/S2 methods.
 fprintf('\n---- S5e single-measurement PFA precision (2b back-to-back blocks) ----\n');
-f2b_ = fullfile(project.data,'rev_2b_blocks.mat');
-if isfile(f2b_)
-    B2B = load(f2b_);
-else
-    warning('stats:Missing2b',['%s not found. The 2b precision entries are set to NaN. ' ...
-        'Fix: run code/supporting_analyses/rev_2b_precision.m (needs the raw 2b files, see its header), then rerun this script.'], f2b_);
-    B2B = [];
-end
 PREC = twob_precision(B2B, POOL(1).pooled, NB, SEED);
 if PREC.available
     fprintf('single-measurement SD %.3f degC (%d pairs; per ROI %s), mean r %+.3f, SD of the difference %.3f, probe change between blocks %.2f-%.2f degC (slope %.4f)\n', ...
@@ -1003,7 +993,7 @@ for v_ = 1:2
 end
 fprintf(fid,'drow < 0: PFA-SOS slope %.3f-%.3f LOOCV %.2f-%.2f | Full-SOS slope %.3f-%.3f LOOCV %.2f-%.2f | distance %.1f-%.1f mm (drow -1), %.1f-%.1f mm (drow -2) | magnitude %.2f-%.2f\n', ...
     POS_RANGE.slope(1,:), POS_RANGE.rmse(1,:), POS_RANGE.slope(2,:), POS_RANGE.rmse(2,:), POS_RANGE.dist_one, POS_RANGE.dist_two, POS_RANGE.mag);
-fprintf(fid,'\nSINGLE-MEASUREMENT PFA PRECISION (2025-04-25 2b scans, two back-to-back PFA blocks; data/rev_2b_blocks.mat)\n');
+fprintf(fid,'\nSINGLE-MEASUREMENT PFA PRECISION (2025-04-25 2b scans, two back-to-back PFA blocks; data/%s)\n',inputs.files{3});
 if PREC.available
     fprintf(fid,'MIDs %s; r = (A1-A2)/m - (T1-T2), m = PFA-SOS common slope %.4f\n', mat2str(B2B.mids), PREC.m);
     fprintf(fid,'single-measurement SD %.3f degC (%d pairs), per ROI [%s]; mean r %+.3f; SD of the difference %.3f; probe change between blocks %.2f-%.2f degC\n', ...
@@ -1055,7 +1045,7 @@ M = addm(M,'GapOtherMinSec','%.0f',min(gap_s(2:end))); M = addm(M,'GapOtherMaxSe
 M = addm(M,'WinRangeMax','%.2f',R.win_range_max);      M = addm(M,'WinDevMax','%.2f',R.win_dev_max);
 for k = 1:4, M = addm(M,['Dist' roiN{k}],'%.0f',dist_mm(k)); end
 if ~isfield(S1f,'fit_seconds')
-    error('vsmsi:MissingFitSeconds', ['T2MAP_and_img4i_native100.mat has no fit_seconds, so the FitMedian/FitMin/FitMax ' ...
+    error('vsmsi:MissingFitSeconds', ['The selected native map has no fit_seconds, so the FitMedian/FitMin/FitMax ' ...
         'macros cannot be written. Regenerate the file with reconstruct_all.m (Part A).']);
 end
 fs_ = sum(S1f.fit_seconds,3);      % per acquisition file: MIP + SOS fitting seconds
@@ -1223,8 +1213,14 @@ end
 write_numbers(fullfile(OUT_DIR,'numbers.tex'), M);
 fprintf('wrote numbers.tex (%d macros)\n', numel(M));
 
+% Keep the exact plotted arrays for clipping and mask audits.
+if project.variant.s
+    save(fullfile(OUT_DIR,'figure_data.mat'),'inputs','rows_main','rows_supp','dT_pfa_r','dT_full_r', ...
+        'T_pfa_dr','T_full_d','dT2_pfa_tp1','dT2_full_tp1','oil2d_pfa','oil_all','r128','c128', ...
+        'CLIM_T','CLIM_DT','CLIM_DT2','ds_map','CLIM_DS');
+end
 save(fullfile(OUT_DIR,'statistics_results_final.mat'), ...
-    'C2D','C2D_full','CPRF','dist_mm','geometry','apparent_snr','snr_revised','gre_snr_corners','thr_disp', ...
+    'inputs','C2D','C2D_full','CPRF','dist_mm','geometry','apparent_snr','snr_revised','gre_snr_corners','thr_disp', ...
     'm2_p_sos','m2_f_sos','m2_p_mip','m2_f_mip','ALPHA_PAPER', ...
     'POOL','loocv_rmse','loocv_mae','loocv_bias','loocv_max','loocv_cfg','loocv_errors','bootstrap_indices', ...
     'fit_pfa','fit_full','fit_pmip','fit_fmip','fit_prf', ...
@@ -1235,6 +1231,7 @@ save(fullfile(OUT_DIR,'statistics_results_final.mat'), ...
     'a','b','p','DEM_errvar','DEM_lam','DEMeq_pfa','DEMeq_pfa_ci','DEMeq_full','DEMeq_full_ci','DEMols_pfa','DEMols_pfa_ci','DEMols_full','DEMols_full_ci','DEMalt_lam', ...
     'common_rmse','common_errors','boot_names','boot_rmse','boot_ci','sd_fit_roi','sd_fit_common','thr_pct','ref_check','REF_ALT','n_tp','M','cool_min','temp_step','fs_', ...
     'SUB','SUB_TPS','FAR','FAR_GRE','FAR_SENS','ALPHA_LIT','FAR_CAL_LAST','POS','POS_DR','POS_DC','POS_RANGE','PREC','NBR');
+write_snr(project,ND);
 fprintf('\nwrote figures to\n  %s\nand statistics_results_final.txt / .mat to\n  %s\n', FIG_DIR, OUT_DIR);
 
 %% ========================================================================
@@ -1281,10 +1278,11 @@ fprintf(fid,'%% SNR, GRE residual SDs, GRE sensitivity and ROI position numbers 
 for i = 1:numel(M)
     fprintf(fid,'\\newcommand{\\n%s}{%s}\n', M(i).name, M(i).val);
 end
-fprintf(fid,'\\InputIfFileExists{results/numbers_snr.tex}{}{}\n');
-fprintf(fid,'\\InputIfFileExists{results/numbers_gre_residual.tex}{}{}\n');
-fprintf(fid,'\\InputIfFileExists{results/numbers_gre_sensitivity.tex}{}{}\n');
-fprintf(fid,'\\InputIfFileExists{results/numbers_roi_position.tex}{}{}\n');   % rev_roi_position_sensitivity.m (added 2026-11-29)
+include = 'results/';
+if strcmp(getenv('VSMSI_VARIANT'),'uncorrected'), include = 'results/uncorrected/'; end
+for part = {'snr','gre_residual','gre_sensitivity','roi_position'}
+    fprintf(fid,'\\InputIfFileExists{%snumbers_%s.tex}{}{}\n',include,part{1});
+end
 fclose(fid);
 end
 
@@ -1339,20 +1337,6 @@ for k = 1:n
     x = T(:,k)-mean(T(:,k));  y = Y(:,k)-mean(Y(:,k));
     b = sum(x.*y)/sum(x.^2);  r = y - b*x;
     f.slope(k) = b;  f.r2(k) = 1 - sum(r.^2)/max(sum(y.^2),eps);
-end
-end
-
-function [sl,mc,R] = common_fit(Y,X)
-% Per-ROI slopes (sl), common slope with ROI-specific intercepts (mc) and the common-slope residuals (R, n x K).
-n=size(Y,1); K=size(Y,2); sl=zeros(1,K); num=0; den=0;
-for k=1:K
-    xb=mean(X(:,k)); yb=mean(Y(:,k));
-    sl(k)=sum((X(:,k)-xb).*(Y(:,k)-yb))/sum((X(:,k)-xb).^2);
-    num=num+sum((X(:,k)-xb).*(Y(:,k)-yb)); den=den+sum((X(:,k)-xb).^2);
-end
-mc=num/den; R=zeros(n,K);
-for k=1:K
-    R(:,k)=(Y(:,k)-mean(Y(:,k)))-mc*(X(:,k)-mean(X(:,k)));
 end
 end
 

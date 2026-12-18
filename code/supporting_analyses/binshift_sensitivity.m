@@ -1,3 +1,4 @@
+% Historical workflow at 5bfff8d. The description below refers to that checkout.
 % Purpose: sensitivity of the reported results to the per-bin readout shift that the 2DVSMSI reconstruction omits.
 % The sequence excites 12 frequency bins and does not demodulate a bin at its centre frequency f (ADC frequency offset
 % 0), so the content of bin b is displaced along the readout (image rows) by f_b/BWpx pixels (BWpx = 1/(N*dwell)
@@ -15,7 +16,7 @@
 %           reproduce results/numbers.tex, and the reference results and the map files must keep their SHA-256;
 %           the unchanged paired cluster-bootstrap tests (paired_bootstrap_tests.m) are then run in the same temporary
 %           copies; the run on the tracked maps must reproduce the tracked numbers_paired_tests.tex and
-%           paired_tests_results.txt (added 2026-12-17 after review, with more corrected macros in step 4);
+%           paired_tests_results.txt (added 2026-12-17, with more corrected macros in step 4);
 %   Step 3b repeats the near-rod ROI-position analysis with each copy's maps and forward calibration slopes (FAR).
 %           The tracked maps must reproduce results/numbers_roi_position.tex byte for byte.
 %   Step 4  writes output/results/binshift_results.txt (settings, per-file slopes, decision, uncorrected vs corrected
@@ -24,11 +25,12 @@
 % Nothing in results/ and no tracked data file is written (derived files only when absent).
 % The raw .dat files are not distributed, so step 2 normally takes the derived-file branch here.
 % Run from MATLAB (R2023a; Statistics and Image Processing Toolboxes):  run code/supporting_analyses/binshift_sensitivity.m
-% Run time: see REPRODUCIBILITY.md, section "Statistical interpretation" (measured without raw data).
+% Use tests/comparison.py for the current comparison.
 % Independent check of step 1: python tests/verify_binshift_sign.py.
 % Created 2026-12-17 from the one-off analyses of 2026-12-13 (shift) and 2026-12-17 (sign).
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
+error('The historical baseline is frozen. Run paper_results for both variants and tests/comparison.py. For the historical workflow use a separate checkout of 5bfff8d.');
 project = project_paths();
 T_START = tic;
 outdir = project.results;                                     % output/results (git-ignored)
@@ -295,7 +297,7 @@ for q = {'PfaSos','FullSos'}, for k = 1:4, src{end+1} = ['Slope' q{1} roiN{k}]; 
 for q = {'PfaSos','FullSos'}, for w = {'Pool','PoolTwo','PoolLo','PoolHi'}, src{end+1} = [w{1} q{1}]; end, end %#ok<SAGROW>
 for q = {'PfaSos','FullSos','PfaMip','FullMip'}, src{end+1} = ['Cv' q{1}]; end %#ok<SAGROW>
 src = [src, {'BaLoaPfa','BaLoaFull','DemPfa','DemLoPfa','DemHiPfa','DemFull','DemLoFull','DemHiFull'}];
-% added 2026-12-17 after review: ROI neighbourhood, LOOCV ranges, near-rod ROIs, far-to-near calibration, in-sample SD,
+% added 2026-12-17: ROI neighbourhood, LOOCV ranges, near-rod ROIs, far-to-near calibration, in-sample SD,
 % paired PFA-Full difference.  Far*: inputs are the ROI means of the corrected 2DVSMSI maps, the unchanged GRE phase and
 % the probe temperatures, so they are corrected results.  Prec* (repeated PFA scans, data/rev_2b_blocks.mat) are NOT
 % exported: those scans were not reconstructed with the correction (see the note in the results file).

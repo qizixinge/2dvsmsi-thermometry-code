@@ -45,8 +45,8 @@ sensitivity, not part of the decision (same data):
   threshold 5 x border: mean k -0.4832, 95% interval [-0.4879, -0.4785], common sign 18/18, mean |kp| 0.0180
 
 == Step 2: reconstruction ==
-corrected maps (s = +1, shift applied to the readout k-space of every bin before the inverse FFT/POCS) read from
-data/T2MAP_and_img4i_native100_binshift.mat (raw data not available in this run).
+corrected maps (s = +1, shift applied to the readout k-space of every bin before the inverse FFT/POCS) reconstructed from raw data;
+they equal data/T2MAP_and_img4i_native100_binshift.mat (checked when raw data are available).
 
 == Step 3: statistics (unchanged code/statistics_analysis_final.m, temporary copies, outputs redirected) ==
 regression: run on the tracked maps vs the tracked numbers.tex: 0 of 515 macros differ; file text identical: yes
@@ -864,18 +864,29 @@ nBsRposPfaPctRuleBTwoSigLow = 43  <- corrected \nRposPfaPctRuleBTwoSigLow (numbe
 nBsRposPfaPctRuleBTwoSigMid = 54  <- corrected \nRposPfaPctRuleBTwoSigMid (numbers_roi_position.tex)
 
 == Run (lines below depend on the run: date, raw or derived branch, timings, paths) ==
-run: 2026-12-18 00:49, MATLAB 9.14.0.2206163 (R2023a)
-step 2 branch: DERIVED FILE. Raw data not available: 18 of 18 .dat files missing in data (first missing: meas_MID00570_FID02828_pulseq.dat).
-  To reconstruct from raw data, place the 18 .dat files listed in this script (also in code/reconstruct_all.m) in data or set the environment variable VSMSI_RAW_DIR to their folder.
+run: 2026-12-18 00:32, MATLAB 9.14.0.2206163 (R2023a)
+step 2 branch: RAW DATA (18 .dat files in data)
+step 2 reconstruction and fitting time: 545 s
+regression: s = 0 img4i    vs data/T2MAP_and_img4i_native100.mat: max abs difference 0
+regression: s = 0 img4isos vs data/T2MAP_and_img4i_native100.mat: max abs difference 0
+regression: s = 0 T2MAP    vs data/T2MAP_and_img4i_native100.mat: max abs difference 0
+regression: s = 0 T2MAPsos vs data/T2MAP_and_img4i_native100.mat: max abs difference 0
+regression: s = 0 bin images (echo 1) vs data/binshift_bins_echo1.mat: max abs difference 0
+regression: corrected img4i    vs data/T2MAP_and_img4i_native100_binshift.mat: max abs difference 0
+regression: corrected img4isos vs data/T2MAP_and_img4i_native100_binshift.mat: max abs difference 0
+regression: corrected T2MAP    vs data/T2MAP_and_img4i_native100_binshift.mat: max abs difference 0
+regression: corrected T2MAPsos vs data/T2MAP_and_img4i_native100_binshift.mat: max abs difference 0
+raw-data-only check, second centre echo (uncorrected): mean k -0.4608, 95% interval [-0.4624, -0.4592], common sign 18/18, mean |kp| 0.0067, determined yes
+raw-data-only check, corrected bin images (s = +1): mean k +0.0568, 95% interval [+0.0549, +0.0588] (near 0 if the sign is right; follows from the shift, not independent)
 step 3 paired-test run times (paired_bootstrap_tests.m, including its simulations): tracked maps 12 s, corrected maps 11 s
-step 3 statistics run times: tracked maps 172 s, corrected maps 145 s (temporary folders tp45c9edf4_d316_48ad_842b_1144ac7fd061_binshift_uncorrected, tpddbfe247_e3be_4a9c_aecd_2f19cce2ca3d_binshift_corrected in tempdir)
-hash check covered 22 files: results, data/*.mat, paired-test outputs
-sha256 6d7ab669aab773a75044631320dd7e948fea23c792c08df8e11e0eb5f10795d2 results/numbers.tex (same after the run: yes)
-sha256 07c3c15f27512907569af414dcea9e22eda50cd0d61c3db4bfa2859f1e95c95e results/numbers_paired_tests.tex (same after the run: yes)
-sha256 e498df7ce6ff028f4dabbf32afa8e17b12b7487deddeeb8ff4868d1260f513ee results/numbers_roi_position.tex (same after the run: yes)
+step 3 statistics run times: tracked maps 172 s, corrected maps 141 s (temporary folders tp10d1711d_2364_4310_af62_dbf475157c8d_binshift_uncorrected, tp090815c1_653f_4528_a8ff_deb5c6744ad2_binshift_corrected in tempdir)
+historical run (hashes refer to the original files before public path and comment changes): hash check covered 45 files: results/uncorrected, output/figures/uncorrected, data/*.mat, paired-test outputs
+sha256 157d803f108dd9dcfe2b89c2be9dc9b5405d064d4ab8fba2676275080ee8a46d results/uncorrected/numbers.tex (same after the run: yes)
+sha256 e498df7ce6ff028f4dabbf32afa8e17b12b7487deddeeb8ff4868d1260f513ee results/uncorrected/numbers_roi_position.tex (same after the run: yes)
+sha256 9c8d9a48ba4240cc1ea87e355dc262c6b5db6c9a1210ee923a72d066225a2538 results/uncorrected/numbers_paired_tests.tex (same after the run: yes)
 sha256 62a9fac4e891deeb0d1126b6c63d208be0acf649c12842de532e333ae5ffc619 data/T2MAP_and_img4i_native100.mat (same after the run: yes)
 sha256 bd9b0191dd80384671451e751de5883e28fcb733f0a00da160131a204ae257ed data/T2MAP_and_img4i_native100_binshift.mat (same after the run: yes)
 regression: all 102 pre-existing numbers_binshift.tex macro names and values unchanged: yes
-total run time: 366 s
+total run time: 909 s
 derived file size: data/binshift_bins_echo1.mat 7.27 MB
 derived file size: data/T2MAP_and_img4i_native100_binshift.mat 2.89 MB

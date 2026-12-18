@@ -20,7 +20,7 @@ streak, probe-III-end damaged band; GRE and native window), GRE signal-fraction 
 per-bin medians recomputed here (streak distance by dense sampling of the segment, not by the MATLAB clipping formula).
 """
 from pathlib import Path
-import sys, os
+import sys, os, argparse, hashlib
 import json
 import re
 import numpy as np
@@ -29,8 +29,37 @@ from scipy.io import loadmat
 
 base = Path(__file__).resolve().parents[1]
 data = base/'data'
-out = Path(os.environ.get('VSMSI_OUTPUT_DIR', str(base/'output')))/'results'
+parser=argparse.ArgumentParser()
+parser.add_argument('--variant',choices=['corrected','uncorrected'],default=os.getenv('VSMSI_VARIANT') or 'corrected')
+variant=parser.parse_args().variant
+corrected=variant=='corrected'
+suffix='_binshift' if corrected else ''
+output=Path(os.getenv('VSMSI_OUTPUT_DIR') or base/'output')
+out=output/'results'
+if not corrected:
+    out=out/'uncorrected'
+image=data/('T2MAP_and_img4i_native100'+suffix+'.mat')
+noise=data/('noise_dependence_summary'+suffix+'.mat')
+repeat=data/('rev_2b_blocks'+suffix+'.mat')
+def digest(f):
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+fix='Restore the matching archived inputs and rerun statistics with the selected VSMSI_VARIANT.'
+assert digest(image)==('bd9b0191dd80384671451e751de5883e28fcb733f0a00da160131a204ae257ed' if corrected else
+                       '62a9fac4e891deeb0d1126b6c63d208be0acf649c12842de532e333ae5ffc619'),fix
+if corrected:
+    for file in (noise,repeat):
+        aux=loadmat(file,simplify_cells=True)
+        assert aux.get('variant')==variant and aux.get('map_sha256')==digest(image),fix
+else:
+    assert digest(noise)=='b001d5a071bdd6cb5a9292ae9b9b99574727f0406b9377ce7b9a1e16e24eb460',fix
+    assert digest(repeat)=='f07a127a0afbd11d3c9cc4a169b868f899e4df4fbff35a51a801c33a33401b3f',fix
+print('Checking',variant,image.name)
 s = loadmat(out/'statistics_results_final.mat', simplify_cells=True)
+if corrected or 'inputs' in s:
+    inp=s['inputs']
+    expected={p.name for p in (image,noise,repeat)}|{'ROI_and_tempr_resolved.mat','YX.mat','phaseMAPr_and_magmap.mat'}
+    assert inp['variant']==variant and set(inp['files'])==expected,fix
+    assert list(inp['sha256'])==[digest(data/f) for f in inp['files']],fix
 checks = []
 def close(name, actual, expected, atol=1e-9, kind='independent'):
     # kind = 'independent': the expected value is recomputed here from the inputs (log, DICOM bytes, raw ROI means).
@@ -95,7 +124,7 @@ for k_,wins in (('temprp1',[(g_,'%.3f'%(hms(g_)+GRE_WINDOW_S)) for g_ in gre_sta
         m_=(rows[:,0]>=a_)&(rows[:,0]<=b_); assert m_.sum()>=20,(k_,t_,int(m_.sum()))
         close('Probe temperature from log, acquisition %d, %s'%(t_+1,k_),np.asarray(r[k_])[t_],rows[m_,1:].mean(axis=0),1e-9)
 g=loadmat(data/'phaseMAPr_and_magmap.mat',simplify_cells=True)
-with h5py.File(data/'T2MAP_and_img4i_native100.mat') as h:
+with h5py.File(image) as h:
     mip=np.asarray(h['T2MAP']).transpose(3,2,1,0)
     sos=np.asarray(h['T2MAPsos']).transpose(3,2,1,0)
 legacy=np.asarray(r['ROI_2DVSMSI_100'],dtype=int)
@@ -226,7 +255,7 @@ gap=np.asarray(r['gre_to_pfa_gap_s']); gap2=r['scan_start_s'][:,1]-r['scan_start
 put('GapOneSec','%.0f',gap[0]); put('GapOneMin','%.1f',gap[0]/60); put('GapOtherMinSec','%.0f',gap[1:].min()); put('GapOtherMaxSec','%.0f',gap[1:].max())
 put('WinRangeMax','%.2f',r['win_range_max']); put('WinDevMax','%.2f',r['win_dev_max'])
 for k_ in range(4): put('Dist'+RN[k_],'%.0f',s['dist_mm'][k_])
-with h5py.File(data/'T2MAP_and_img4i_native100.mat') as h:
+with h5py.File(image) as h:
     if 'fit_seconds' in h:
         fs=np.asarray(h['fit_seconds']).transpose(2,1,0).sum(axis=2)   # MATLAB (tp,variant,type) -> per file MIP+SOS
         put('FitMedian','%.1f',np.median(fs)); put('FitMin','%.1f',fs.min()); put('FitMax','%.1f',fs.max())
@@ -366,7 +395,7 @@ sdT_=np.concatenate([np.asarray(r['temp1']).std(axis=0,ddof=1),np.asarray(r['tem
 put('TempSdRoiMin','%.1f',sdT_.min()); put('TempSdRoiMax','%.1f',sdT_.max())
 
 # satellite files (written by supporting scripts) against their own result files
-nd=loadmat(data/'noise_dependence_summary.mat',simplify_cells=True)
+nd=loadmat(noise,simplify_cells=True)
 if int(nd.get('tp',0))==3:
     for nm_,v_ in zip(K4,np.asarray(nd['snr_replica'])): put('Snr'+nm_,'%.0f',v_)
     put('ReplicasPfa','%d',nd['n_replicas'][0]); put('ReplicasFull','%d',nd['n_replicas'][1]); put('SnrTp','%d',int(nd['tp']))
@@ -467,7 +496,7 @@ for v_,(vn_,vk_,col_) in enumerate((('PFA-SOS','Pfa',1),('Full-SOS','Full',2))):
 eg=(dsr[5:9][:,[1,2]]-dsr[0,[1,2]])/ALIT-(Tgr[5:9][:,[1,2]]-Tgr[0,[1,2]])
 put('FarGreRmseII','%.2f',rms(eg[:,0])); put('FarGreRmseIII','%.2f',rms(eg[:,1]))
 # (3) ROI II position sensitivity (3x3 window shifted towards the rod end)
-with h5py.File(data/'T2MAP_and_img4i_native100.mat') as h:
+with h5py.File(image) as h:
     mag=np.asarray(h['img4isos']).transpose(3,2,1,0)
 # Image geometry defined here, independently of code/analysis_geometry.m (added 2026-11-30); the MATLAB copy stored in
 # statistics_results_final.mat is only compared with it (consistency check below), never used for the recomputation.
@@ -514,7 +543,7 @@ put('PosMagMin','%.2f',min(mgs)); put('PosMagMax','%.2f',max(mgs))
 # (4) single-measurement PFA precision from the back-to-back 2b blocks (data/rev_2b_blocks.mat)
 PREC_NAMES=['PrecSd','PrecSdThree','PrecSdDiff','PrecMeanRes','PrecProbeChangeMin','PrecProbeChangeMax','PrecNumPairs','BlockOnePool',
             'BlockOnePoolTwo','BlockOnePoolLo','BlockOnePoolHi','BlockOneCv','BlockOneRmsOverall']+[p_+k_ for k_ in RN for p_ in ('PrecSd','BlockOneSlope','BlockOneRmse')]
-fb=data/'rev_2b_blocks.mat'
+fb=repeat
 if fb.exists():
     B=loadmat(fb,simplify_cells=True)
     assert list(np.atleast_1d(B['mids']))==list(range(571,620,6)),'rev_2b_blocks.mat: unexpected MID list'
@@ -661,10 +690,6 @@ for nm_,col_,fm_ in (('CalNine',3,'%.1f'),('CalEight',4,'%.1f'),('LitNine',5,'%.
 checks.append({'check':'ROI position sensitivity: candidates (2026-11-30 exclusions), errors, distance, GRE-signal and probe-hole bins and per-bin medians recomputed for rule sets A and B (%d/%d/%d/%d windows)'%tuple(rp_res[(a_,b_,'')][0] for a_ in 'AB' for b_ in ('Two','Three')),'passed':True})
 def read_macros(path,seen=None):
     seen=seen if seen is not None else set(); path=Path(path)
-    if not path.exists() and (base/'results'/path.name).exists():
-        # numbers_snr.tex is written only by the raw-data pseudo-replica run; fall back to the reference copy
-        print('note: %s not regenerated (needs raw data); using reference copy results/%s'%(path.name,path.name))
-        path=base/'results'/path.name
     if path in seen or not path.exists(): return {}
     seen.add(path); d={}
     for ln in path.read_text(encoding='utf-8').splitlines():
@@ -674,7 +699,7 @@ def read_macros(path,seen=None):
             assert m.group(1) not in d,('duplicate macro',m.group(1)); d[m.group(1)]=m.group(2)
         m=re.match(r'\\InputIfFileExists\{([^{}]+)\}',ln)
         if m:
-            for k_,v_ in read_macros(out.parent/m.group(1),seen).items():
+            for k_,v_ in read_macros(output/m.group(1),seen).items():
                 assert k_ not in d,('duplicate macro across files',k_); d[k_]=v_
     return d
 mac=read_macros(out/'numbers.tex')
@@ -688,8 +713,8 @@ missing=[k_ for k_ in E if 'n'+k_ not in mac]
 assert not missing,('expected macros missing from numbers*.tex. Fix: rerun statistics_analysis_final.m and the supporting scripts',missing[:20])
 checks.append({'check':'%d LaTeX macros equal recomputed / stored values'%len(mac),'passed':True,'kind':'consistency'})
 report={'passed':len(checks),'checks':checks,'scope':'Independent least-squares LOOCV, per-ROI slopes and R2, stored cluster resamples (common-slope CI and paired PFA-Full difference), B0 from the DICOM header and BA identities.'}
-(out/'statistics_independent_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 n_ind=sum(1 for c_ in checks if c_.get('kind','independent')=='independent'); n_con=len(checks)-n_ind
 report['independently_recomputed']=n_ind; report['consistency']=n_con
-(out/'statistics_independent_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+if corrected:
+    (out/'statistics_independent_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(f'PASS: {n_ind} independently recomputed checks + {n_con} consistency checks (value copied between files)')

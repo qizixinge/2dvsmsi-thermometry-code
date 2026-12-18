@@ -2,7 +2,7 @@
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 addpath(root); addpath(here);
 project = project_paths(); addpath(project.mapvbvd);
-S1f = load(fullfile(project.data,'T2MAP_and_img4i_native100.mat'),'T2MAP','T2MAPsos','img4i','img4isos');
+S1f = load(project.variant.map,'T2MAP','T2MAPsos','img4i','img4isos');
 % time points 1 (acquisition 1, newly added) and 3 (illustrated time point)
 files = {'meas_MID00570_FID02828_pulseq.dat', 0.6, 1, 1; 'meas_MID00572_FID02830_pulseq.dat', 1, 3, 1; ...
          'meas_MID00582_FID02840_pulseq.dat', 0.6, 1, 3; 'meas_MID00584_FID02842_pulseq.dat', 1, 3, 3};
@@ -18,7 +18,21 @@ for f = 1:size(files,1)
     tic; t2s = reshape(rev_t2fit(reshape(sos(:,:,2:4),[],3)),100,100); tfit = toc;
     t2m = reshape(rev_t2fit(reshape(mip(:,:,2:4),[],3)),100,100);
     ref_s = S1f.T2MAPsos(:,:,tpi,v); ref_m = S1f.T2MAP(:,:,tpi,v);
-    ok_s = ref_s>0; ok_m = ref_m>0;
-    fprintf('tp %d pff %.1f: recon %.1f s, fit %.1f s | rel max diff TE16 SOS %.2e MIP %.2e | T2 SOS max|d| %.3g ms (n=%d) MIP %.3g ms (n=%d)\n', ...
-        tpi, files{f,2}, trec, tfit, d_sos, d_mip, max(abs(t2s(ok_s)-ref_s(ok_s))), nnz(ok_s), max(abs(t2m(ok_m)-ref_m(ok_m))), nnz(ok_m));
+    % The unmasked voxel-list fit is retained for noise propagation.
+    % Apply the main edge mask independently to obtain comparable maps.
+    edge = true(100); edge(11:90,11:90)=false;
+    im=sos(:,:,2); t2s(im<3*max(im(edge)))=0;
+    im=mip(:,:,2); t2m(im<3*max(im(edge)))=0;
+    d=[max(abs(sos(:,:,2)-S1f.img4isos(:,:,tpi,v)),[],'all'), ...
+       max(abs(mip(:,:,2)-S1f.img4i(:,:,tpi,v)),[],'all'), ...
+       max(abs(t2s-ref_s),[],'all'), max(abs(t2m-ref_m),[],'all')];
+    fprintf('TP%d pff %.1f: max differences %s\n',tpi,files{f,2},mat2str(d));
+    assert(all(d==0),'Check the channel reconstruction, fit grid and edge mask before running replicas.');
+    if tpi==3
+        j=(v+1)/2;
+        img4isos(:,:,j)=sos(:,:,2); img4i(:,:,j)=mip(:,:,2);
+        T2MAPsos(:,:,j)=t2s; T2MAP(:,:,j)=t2m;
+    end
 end
+if ~isfolder(project.variant.cache), mkdir(project.variant.cache); end
+save(fullfile(project.variant.cache,'zero.mat'),'img4isos','img4i','T2MAPsos','T2MAP');

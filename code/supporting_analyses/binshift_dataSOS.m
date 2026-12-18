@@ -1,4 +1,4 @@
-function [img4i, img4mip, imagemag] = binshift_dataSOS(rawdatahd,necho,nsa,bins,pff,s,where)
+function [img4i, img4mip, imagemag, imageset] = binshift_dataSOS(rawdatahd,necho,nsa,bins,pff,s,where,P)
 %BINSHIFT_DATASOS  code/dataSOS.m with one added step: the per-bin readout shift.
 % Same as code/dataSOS.m except that, before the bins are combined, the complex
 % coil data of bin bi are shifted along the readout (dimension 2 of imageset,
@@ -21,7 +21,7 @@ function [img4i, img4mip, imagemag] = binshift_dataSOS(rawdatahd,necho,nsa,bins,
 % Created 2026-12-13 (bin-shift comparison, as dataSOS_binshift.m); moved into the repository 2026-12-17.
 if nargin < 7 || isempty(where), where = 'kspace'; end
 assert(any(strcmp(where,{'kspace','image'})),'binshift:Where','where must be ''kspace'' or ''image''.');
-P = binshift_params();
+if nargin<8, P = binshift_params(); end
 shift_px = s * P.freq_hz / P.bw_px_hz;     % 1 x 12, pixels, per reconstruction bin index
 
 Nxy=size(rawdatahd,1);

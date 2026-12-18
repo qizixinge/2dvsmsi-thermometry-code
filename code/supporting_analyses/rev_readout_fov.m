@@ -50,6 +50,6 @@ for i = 1:2
         dky, FOV(i).fov_pe_mm, FOV(i).fov_pe_mm/100, min(FOV(i).ky_index), max(FOV(i).ky_index), numel(kyl));
 end
 fprintf('analytic: FOV_RO = 256 mm x readoutTime/samplingTime = 256 x 0.54/0.52 = %.2f mm\n', 256*0.54/0.52);
-outdir = getenv('VSMSI_REV_DIR'); if isempty(outdir), outdir = project.supporting; end
+vpaths=analysis_variant(); outdir=vpaths.cache;
 if ~isfolder(outdir), mkdir(outdir); end
 save(fullfile(outdir,'readout_fov.mat'),'FOV');
