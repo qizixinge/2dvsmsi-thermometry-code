@@ -6,6 +6,8 @@ This repository accompanies the study described in
 
 > S. Li, F. Wang, S. Gao, "T2-Sensitive Multispectral Magnetic Resonance Thermometry Near a Titanium Implant with Sub-Minute View-Sharing Acquisition: A Phantom Feasibility Study," preprint, arXiv:2612.10257, 2026 (https://arxiv.org/abs/2612.10257).
 
+Version 1 of the preprint reports the first analysis, without the displacement correction; it corresponds to the `uncorrected` variant here (reference outputs in `results/uncorrected/`).
+
 The study is a phantom proof of concept: one agar phantom with one titanium rod and one continuous cooling series, nine time points. Apparent-T2 maps from partial-Fourier (PFA, POCS) and fully sampled two-dimensional view-shared multispectral imaging (2DVSMSI) are calibrated against fluoroptic probe temperatures and compared with gradient-echo (GRE) proton-resonance-frequency (PRF) thermometry. Calibration and leave-one-out cross-validation (LOOCV) are within the same series; they are not independent external validation.
 
 This repository contains only what is needed to reproduce the reported results: no manuscript sources and no figures. Figures are regenerated into a git-ignored folder.
