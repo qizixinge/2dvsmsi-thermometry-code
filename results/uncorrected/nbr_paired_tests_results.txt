@@ -1,0 +1,4 @@
+Paired CV test (MIP minus SOS) for every radius-1 combination of ROI windows; archived draws, two-sided
+PFA  6561 combinations, 20000 valid draws: SOS CV below MIP CV in 6319 (96.31%); of all combinations, below with P < 0.05 in 5527 (84.24%), above with P < 0.05 in 6; unshifted combination: difference 26.06 points, P = 0.00010
+Full 6561 combinations, 20000 valid draws: SOS CV below MIP CV in 5957 (90.79%); of all combinations, below with P < 0.05 in 3967 (60.46%), above with P < 0.05 in 0; unshifted combination: difference 14.38 points, P = 0.03080
+C1-C3 passed.

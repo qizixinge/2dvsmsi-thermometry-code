@@ -684,12 +684,13 @@ fprintf('Full-SOS vs PRF: bias %+.2f  LOA [%+.2f, %+.2f]  RMSE %.3f\n', BA2.bias
 % Sensitivity: lambda = 1 (orthogonal regression) and lambda -> Inf (ordinary least squares, GRE error-free).
 nt_ba = numel(BA_TPS);
 [DEM_errvar, DEM_lam] = grubbs_ratio(a, b, p);     % errvar = [PFA Full GRE] (degC^2); lam = [PFA Full]
-[DEM_pfa,  DEM_pfa_ci ] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, DEM_lam(1));
-[DEM_full, DEM_full_ci] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, DEM_lam(2));
-[DEMeq_pfa,  DEMeq_pfa_ci ] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, 1);
-[DEMeq_full, DEMeq_full_ci] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, 1);
-[DEMols_pfa,  DEMols_pfa_ci ] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, Inf);
-[DEMols_full, DEMols_full_ci] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, Inf);
+drawCounts = zeros(8,3);
+[DEM_pfa,  DEM_pfa_ci, drawCounts(1,:)] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, DEM_lam(1));
+[DEM_full, DEM_full_ci, drawCounts(2,:)] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, DEM_lam(2));
+[DEMeq_pfa,  DEMeq_pfa_ci, drawCounts(3,:)] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, 1);
+[DEMeq_full, DEMeq_full_ci, drawCounts(4,:)] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, 1);
+[DEMols_pfa,  DEMols_pfa_ci, drawCounts(5,:)] = deming_tp(reshape(a,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, Inf);
+[DEMols_full, DEMols_full_ci, drawCounts(6,:)] = deming_tp(reshape(b,n_vox,nt_ba), reshape(p,n_vox,nt_ba), NB, SEED, Inf);
 fprintf('Grubbs error variances (degC^2): PFA %.3f Full %.3f GRE %.3f; lambda PFA %.2f Full %.2f\n', DEM_errvar, DEM_lam);
 fprintf('Deming slope vs PRF dT (estimated lambda): PFA-SOS %.3f [%.3f, %.3f] | Full-SOS %.3f [%.3f, %.3f] (time-point bootstrap)\n', ...
     DEM_pfa, DEM_pfa_ci, DEM_full, DEM_full_ci);
@@ -716,8 +717,8 @@ end
 BAalt1 = bastats(a_alt, p_alt);  BAalt2 = bastats(b_alt, p_alt);
 nv_alt = nnz(selA);  nt_alt = numel(BA_ALT);
 [~, DEMalt_lam] = grubbs_ratio(a_alt, b_alt, p_alt);   % lambda re-estimated for this time-point set
-[DEMalt_pfa,  DEMalt_pfa_ci ] = deming_tp(reshape(a_alt,nv_alt,nt_alt), reshape(p_alt,nv_alt,nt_alt), NB, SEED, DEMalt_lam(1));
-[DEMalt_full, DEMalt_full_ci] = deming_tp(reshape(b_alt,nv_alt,nt_alt), reshape(p_alt,nv_alt,nt_alt), NB, SEED, DEMalt_lam(2));
+[DEMalt_pfa,  DEMalt_pfa_ci, drawCounts(7,:)] = deming_tp(reshape(a_alt,nv_alt,nt_alt), reshape(p_alt,nv_alt,nt_alt), NB, SEED, DEMalt_lam(1));
+[DEMalt_full, DEMalt_full_ci, drawCounts(8,:)] = deming_tp(reshape(b_alt,nv_alt,nt_alt), reshape(p_alt,nv_alt,nt_alt), NB, SEED, DEMalt_lam(2));
 fprintf('Sensitivity, time points %d-%d (%d voxels, %d pairs): LOA PFA-SOS [%+.2f, %+.2f], Full-SOS [%+.2f, %+.2f]; Deming PFA %.3f [%.3f, %.3f], Full %.3f [%.3f, %.3f]\n', ...
     BA_ALT(1), BA_ALT(end), nv_alt, numel(a_alt), BAalt1.loa_lo, BAalt1.loa_hi, BAalt2.loa_lo, BAalt2.loa_hi, ...
     DEMalt_pfa, DEMalt_pfa_ci, DEMalt_full, DEMalt_full_ci);
@@ -1232,6 +1233,10 @@ save(fullfile(OUT_DIR,'statistics_results_final.mat'), ...
     'common_rmse','common_errors','boot_names','boot_rmse','boot_ci','sd_fit_roi','sd_fit_common','thr_pct','ref_check','REF_ALT','n_tp','M','cool_min','temp_step','fs_', ...
     'SUB','SUB_TPS','FAR','FAR_GRE','FAR_SENS','ALPHA_LIT','FAR_CAL_LAST','POS','POS_DR','POS_DC','POS_RANGE','PREC','NBR');
 write_snr(project,ND);
+% The calibration-figure tool redirects the statistics to a scratch folder.
+if strcmp(OUT_DIR,project.variant.results)
+    write_deming_draws(project.variant,drawCounts);
+end
 fprintf('\nwrote figures to\n  %s\nand statistics_results_final.txt / .mat to\n  %s\n', FIG_DIR, OUT_DIR);
 
 %% ========================================================================
@@ -1258,6 +1263,24 @@ assert(n>=1 && n<=numel(words), 'stats:NumWord', 'numword supports 1-12.');
 w = words{n};
 end
 
+function write_deming_draws(v,counts)
+% Order follows the estimated, equal, OLS and alternate-window calls above.
+names = {'Pfa','Full','EqPfa','EqFull','OlsPfa','OlsFull','AltPfa','AltFull'};
+labels = {'Attempted','Skipped','Retained'};
+prefix = 'n';
+if v.s, prefix = 'nCor'; end
+if ~isfolder(v.mpresults), mkdir(v.mpresults); end
+file = fullfile(v.mpresults,'numbers_deming_draws.tex');
+fid = fopen(file,'w');
+assert(fid > 0,'stats:DrawFile','Cannot write %s. Fix: check folder permissions.',file);
+cleanup = onCleanup(@() fclose(fid));
+for i = 1:numel(names)
+    for j = 1:numel(labels)
+        fprintf(fid,'\\newcommand{\\%sDemDraw%s%s}{%d}\n',prefix,names{i},labels{j},counts(i,j));
+    end
+end
+end
+
 function write_numbers(file, M)
 fid = fopen(file,'w');
 for tries = 1:5, if fid > 0, break; end, pause(1); fid = fopen(file,'w'); end   % cloud-sync file lock
@@ -1279,7 +1302,8 @@ for i = 1:numel(M)
     fprintf(fid,'\\newcommand{\\n%s}{%s}\n', M(i).name, M(i).val);
 end
 include = 'results/';
-if strcmp(getenv('VSMSI_VARIANT'),'uncorrected'), include = 'results/uncorrected/'; end
+v = analysis_variant();
+if strcmp(v.variant,'uncorrected'), include = 'results/uncorrected/'; end
 for part = {'snr','gre_residual','gre_sensitivity','roi_position'}
     fprintf(fid,'\\InputIfFileExists{%snumbers_%s.tex}{}{}\n',include,part{1});
 end
@@ -1527,7 +1551,7 @@ S.loa_lo = S.bias - 1.96*S.sd;  S.loa_hi = S.bias + 1.96*S.sd;
 S.rmse = sqrt(mean(d.^2));  S.n = n;
 end
 
-function [s, ci] = deming_tp(X, P, nb, seed, lam)
+function [s, ci, counts] = deming_tp(X, P, nb, seed, lam)
 % Deming slope of X on P with error-variance ratio lam = var(err X)/var(err P)
 % (lam = 1: orthogonal regression; lam = Inf: ordinary least squares of X on P);
 % columns are time points.  Whole time points are resampled because voxels within
@@ -1536,12 +1560,16 @@ function [s, ci] = deming_tp(X, P, nb, seed, lam)
 if nargin < 5, lam = 1; end
 s = deming(X(:), P(:), lam);
 rng(seed);  nt = size(X,2);  bs = nan(nb,1);
+skipped = 0;
 for i = 1:nb
     c = randi(nt, 1, nt);
-    if numel(unique(c)) < 3, continue; end
+    if numel(unique(c)) < 3, skipped = skipped + 1; continue; end
     bs(i) = deming(reshape(X(:,c),[],1), reshape(P(:,c),[],1), lam);
 end
 ci = prctile(bs(~isnan(bs)), [2.5 97.5]);
+counts = [nb skipped nnz(isfinite(bs))];
+assert(sum(counts(2:3)) == nb, 'stats:DemingDraws', ...
+    'Nonfinite retained slope. Fix: inspect the resampled Deming inputs before exporting counts.');
 end
 
 function s = deming(x, p, lam)

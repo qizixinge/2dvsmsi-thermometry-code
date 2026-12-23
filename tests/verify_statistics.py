@@ -30,7 +30,7 @@ from scipy.io import loadmat
 base = Path(__file__).resolve().parents[1]
 data = base/'data'
 parser=argparse.ArgumentParser()
-parser.add_argument('--variant',choices=['corrected','uncorrected'],default=os.getenv('VSMSI_VARIANT') or 'corrected')
+parser.add_argument('--variant',choices=['corrected','uncorrected'],default=os.getenv('VSMSI_VARIANT') or 'uncorrected')
 variant=parser.parse_args().variant
 corrected=variant=='corrected'
 suffix='_binshift' if corrected else ''

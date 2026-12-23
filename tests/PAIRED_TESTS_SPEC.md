@@ -3,7 +3,7 @@
 Implemented by `code/supporting_analyses/paired_bootstrap_tests.m`. Copied from the authors' working repository; only the
 title and file paths were adapted to this repository.
 
-For the first analysis the regenerated files are in the uncorrected/ subfolder. The same tests apply to both variants.
+For the main analysis (no displacement correction) the regenerated files are in the uncorrected/ subfolder. The same tests apply to both variants.
 
 Data: archived `results/statistics_results_final.mat` (the script reads the regenerated copy in `output/results/`): `loocv_cfg{m}` holds, for m = 2..5
 (PFA-SOS, Full-SOS, PFA-MIP, Full-MIP), Y (9 time points x 4 ROIs, ROI-mean apparent-T2 deviation, ms) and T (probe

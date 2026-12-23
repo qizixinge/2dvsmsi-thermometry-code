@@ -67,6 +67,7 @@ assert(numel(gre_start)==num && size(pfa_win,1)==num && size(full_win,1)==num, .
     'build_probe_temperatures:Count','Expected %d scan windows per sequence. Fix: complete the gre_start/pfa_win/full_win lists.',num);
 temprp1 = zeros(num,4);  temp1 = zeros(num,4);  temp3 = zeros(num,4);
 scan_start_s = zeros(num,3);  scan_end_s = zeros(num,3);
+samples = zeros(3,2);  % valid log rows and inclusive integer seconds
 win_range_max = 0;  win_dev_max = 0;
 for t = 1:num
     g = hms(gre_start{t});
@@ -75,6 +76,8 @@ for t = 1:num
     mm = zeros(3,4);
     for q = 1:3
         in = tsec>=ceil(w(q,1)+clock_offset) & tsec<=floor(w(q,2)+clock_offset);
+        secondsExpected = floor(w(q,2)+clock_offset) - ceil(w(q,1)+clock_offset) + 1;
+        samples(q,:) = samples(q,:) + [nnz(in) secondsExpected];
         v = vals(in,:);  mm(q,:) = mean(v,1);
         win_range_max = max(win_range_max, max(max(v,[],1)-min(v,[],1)));
         win_dev_max   = max(win_dev_max,   max(abs(v-mm(q,:)),[],'all'));
@@ -110,6 +113,20 @@ R.temperature_source = ['probe_log_20250425.csv, mean over each scan acquisition
     'thermometer clock = scanner clock - 51 s; acquisitions 1-9 of 2025-04-25 = time points 1-9 (acquisition 1 re-included 2026-11-05: each scan has its own probe temperature). ' ...
     'temp*_manual = earlier hand-recorded readings of acquisitions 1-8 (8 rows), superseded.'];
 save(f,'-struct','R');
+% The scanner windows and thermometer log are shared by both reconstructions.
+logDir = fullfile(project.output,'results');
+if ~isfolder(logDir), mkdir(logDir); end
+logFile = fullfile(logDir,'numbers_probe_log.tex');
+fid = fopen(logFile,'w');
+assert(fid > 0,'build_probe_temperatures:LogFile', ...
+    'Cannot write %s. Fix: check the output folder permissions.',logFile);
+names = {'Gre','Pfa','Full','Total'};
+samples(4,:) = sum(samples,1);
+for q = 1:4
+    fprintf(fid,'\\newcommand{\\nProbeLog%sActual}{%d}\n',names{q},samples(q,1));
+    fprintf(fid,'\\newcommand{\\nProbeLog%sExpected}{%d}\n',names{q},samples(q,2));
+end
+fclose(fid);
 fprintf('updated %s\n', f);
 disp('temprp1 (GRE/PRF)'); disp(temprp1);
 disp('temp1 (PFA)');       disp(temp1);

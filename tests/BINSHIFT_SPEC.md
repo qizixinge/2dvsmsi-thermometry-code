@@ -1,6 +1,6 @@
 # Bin-shift sensitivity analysis: specification
 
-This document records the historical test at public commit 5bfff8d. The corrected reconstruction is now the main analysis. See REPRODUCIBILITY.md for current commands.
+This document records the historical test at public commit 5bfff8d. The main analysis leaves the displacement uncorrected; the corrected reconstruction is a sensitivity analysis. See REPRODUCIBILITY.md for current commands.
 
 Part A is an English translation of the sign-test specification written on 2026-12-17 at 14:41 (Beijing time), before the
 test was computed (original in Chinese, `binshift_sign_spec_20261217.md`, kept with the project notes outside this

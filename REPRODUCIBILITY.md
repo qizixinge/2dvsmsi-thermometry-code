@@ -1,6 +1,6 @@
 # Reproducibility record
 
-Use the corrected reconstruction for the main results and the uncorrected reconstruction for the first analysis. At −5400 Hz the main correction shifts the image by −5400 / 1923.076923 = −2.808 rows. The commands below regenerate both sets of results without raw scanner files.
+Use the uncorrected reconstruction (`uncorrected`, the default) for the main results and the corrected reconstruction (`corrected`) for the sensitivity analysis in the inferred direction. At −5400 Hz that correction shifts the image by −5400 / 1923.076923 = −2.808 rows. The commands below regenerate both sets of results without raw scanner files.
 
 ## Scope of the evidence
 
@@ -22,7 +22,7 @@ The paper analysis was run with MATLAB R2023a, using the Statistics and Machine 
 
 - `p.root` is the repository root; `p.code` is `code/`; `p.data` is `data/`; `p.mapvbvd` is `third_party/mapVBVD/`.
 - `VSMSI_RAW_DIR` optionally points to the folder with the raw Siemens `.dat` files; otherwise `data/` is used. The GRE DICOM files are always read from `data/`.
-- Regenerated files go to `p.output` (`output/`, git-ignored, or `VSMSI_OUTPUT_DIR`): figures in `output/figures`, numbers and statistics in `output/results`, working files under `output/supporting` (or `VSMSI_REV_DIR`) in variant-specific folders. The first analysis adds `uncorrected/` below each results and figures directory.
+- Regenerated files go to `p.output` (`output/`, git-ignored, or `VSMSI_OUTPUT_DIR`): figures in `output/figures`, numbers and statistics in `output/results`, working files under `output/supporting` (or `VSMSI_REV_DIR`) in variant-specific folders. The main analysis adds `uncorrected/` below each results and figures directory.
 - `p.reference` is `results/`, the committed reference outputs; the code never writes there.
 
 Local absolute paths belong in environment variables, not in `.m` files.
@@ -40,8 +40,8 @@ Local absolute paths belong in environment variables, not in `.m` files.
 - `ROI_and_tempr_resolved.mat`: resolved modality-specific ROI coordinates, probe-temperature arrays (`temp1`/`temp3`/`temprp1`) and oil-reference ROIs;
 - `probe_log_20250425.csv`: the fluoroptic log read by `code/build_probe_temperatures.m`;
 - `YX.mat`: rod geometry and oil-region display mask;
-- `noise_dependence_summary.mat` and `rev_2b_blocks.mat` store the first analysis's SNR and precision inputs.
-- For the main analysis, append `_binshift` before `.mat` in the native map, noise and repeated-block filenames. Each corrected summary identifies its map by SHA-256. Missing or mismatched inputs stop the analysis.
+- `noise_dependence_summary.mat` and `rev_2b_blocks.mat` store the SNR and precision inputs of the main analysis.
+- For the corrected variant, append `_binshift` before `.mat` in the native map, noise and repeated-block filenames. Each corrected summary identifies its map by SHA-256. Missing or mismatched inputs stop the analysis.
 - `binshift_bins_echo1.mat` stores the first-echo bin images used for the midpoint test. `T2MAP_and_img4i_native100_binshift_opposite.mat` is the reference for the opposite correction.
 
 ## Run both analyses from derived data
@@ -49,12 +49,14 @@ Local absolute paths belong in environment variables, not in `.m` files.
 In a fresh Windows command prompt, start in the repository root with MATLAB R2023a and Python 3.12 on PATH. Use an empty output directory and a display. Keep the default paths for these commands. Each MATLAB command runs in a separate session.
 
 ```cmd
-set VSMSI_VARIANT=corrected
-matlab -wait -nosplash -batch "addpath code; paper_results"
-python -I tests/verify_statistics.py --variant corrected
 set VSMSI_VARIANT=uncorrected
 matlab -wait -nosplash -batch "addpath code; paper_results"
 python -I tests/verify_statistics.py --variant uncorrected
+python -I code/supporting_analyses/nbr_paired_tests.py
+python -I code/supporting_analyses/bin_signal_share.py
+set VSMSI_VARIANT=corrected
+matlab -wait -nosplash -batch "addpath code; paper_results"
+python -I tests/verify_statistics.py --variant corrected
 set VSMSI_VARIANT=
 python -I tests/comparison.py
 python -I tests/verify_binshift_sign.py --results results
@@ -63,8 +65,9 @@ matlab -wait -nosplash -batch "addpath code code/supporting_analyses; assertSucc
 
 1. `paper_results` fits each analysis with its own maps, noise and repeated-block inputs. It writes statistics, SNR, GRE analyses, ROI positions and paired tests, then draws the panels listed in the [figure and table map](README.md#reproducing-the-paper). The final step redraws two calibration panels without statistics on the image and checks that the numbers agree.
 2. Each Python verification checks the input hashes and runs 194 independent checks and 15 consistency checks, including the neighbourhood analysis in `nbr_check.py`. The corrected run writes a JSON record.
-3. `comparison.py` reads six regenerated macro files per analysis. It exports 862 first-analysis macros with the prefix `\nUnc` and 28 displacement and comparison macros to `output/results/`. The 401 historical macros in `results/numbers_binshift.tex` serve as a fixed reference. The script checks the 373 shared names and flags changes in SNR and precision from the updated inputs.
+3. `comparison.py` reads six regenerated macro files per analysis. It exports the 862 macros of the main analysis with the prefix `\nUnc` and 28 displacement and comparison macros to `output/results/`. The 401 historical macros in `results/numbers_binshift.tex` serve as a fixed reference. The script checks the 373 shared names and flags changes in SNR and precision from the updated inputs.
 4. The sign check independently computes the midpoint slopes for all 18 acquisitions. The final MATLAB command runs the synthetic tests, computes the field of view and compares the de-identified GRE images with the stored arrays.
+5. `nbr_paired_tests.py` repeats the paired slope-variation test of the main analysis for all 6,561 combinations of shifted ROI windows and stops if the unshifted combination does not reproduce the archived test. `bin_signal_share.py` computes the share of the ROI signal that comes from the bins at 0 and ±0.9 kHz.
 
 Compare the generated statistics text, macros and JSON with the corresponding files in `results/` and `results/uncorrected/`. Compare MAT variables after loading, since MAT headers include save times. Each run records hashes of its actual inputs. The calibration redraw log records the time and pixel differences between two renders in that session. These diagnostics can vary with rendering. Use the stored fitting times only as records of the original runs.
 
@@ -72,14 +75,14 @@ Compare the generated statistics text, macros and JSON with the corresponding fi
 
 Request the raw files from the corresponding author on reasonable request. In a fresh Windows command prompt set `VSMSI_RAW_DIR` to a directory containing only the 18 main acquisitions listed in `reconstruct_all.m`. Keep all released inputs in `data/`. Run each command from the root. Use a fresh working directory when inputs or code change.
 
-### Main reconstruction
+### Reconstruction of the main scans
 
 ```cmd
-set VSMSI_VARIANT=corrected
+set VSMSI_VARIANT=uncorrected
 matlab -wait -nosplash -batch "addpath code; reconstruct_all"
 ```
 
-The correction multiplies each bin by a linear phase in readout k-space before the inverse transform and partial Fourier reconstruction. The shift in rows is the signed bin frequency divided by 1923.076923 Hz per pixel. The sign is +1 for the main analysis and 0 for `uncorrected`. The script writes a validation copy in the working area and compares the arrays to the selected map, excluding measured fit times. It also checks the GRE arrays. Keep the archived maps in place for statistics.
+Set `corrected` instead to rebuild the maps of the sensitivity analysis. The correction multiplies each bin by a linear phase in readout k-space before the inverse transform and partial Fourier reconstruction. The shift in rows is the signed bin frequency divided by 1923.076923 Hz per pixel. The sign is 0 (no shift) for the main analysis and +1 for `corrected`. The script writes a validation copy in the working area and compares the arrays to the selected map, excluding measured fit times. It also checks the GRE arrays. Keep the archived maps in place for statistics.
 
 ### Opposite-sign control
 
@@ -101,7 +104,7 @@ The script reads the 18 raw files and the released first-echo bin images. It com
 
 ### Rebuild the auxiliary inputs only in a disposable copy
 
-Keep a backup of `data/`. The next commands replace `rev_2b_blocks_binshift.mat` and `noise_dependence_summary_binshift.mat`. Set `VSMSI_RAW2B` to the directory with the nine additional scans (MID 571 through 619 in steps of 6) and `writemy4TE2b_100_SHARE_pocs06.seq`. Set `VSMSI_REV_DIR` to a fresh working directory.
+Keep a backup of `data/`. The next commands rebuild the inputs of the corrected variant: they replace `rev_2b_blocks_binshift.mat` and `noise_dependence_summary_binshift.mat`. Set `VSMSI_RAW2B` to the directory with the nine additional scans (MID 571 through 619 in steps of 6) and `writemy4TE2b_100_SHARE_pocs06.seq`. Set `VSMSI_REV_DIR` to a fresh working directory.
 
 ```cmd
 set VSMSI_VARIANT=corrected
@@ -110,7 +113,7 @@ matlab -wait -nosplash -batch "addpath code code/supporting_analyses; rev_pseudo
 matlab -wait -nosplash -batch "addpath code code/supporting_analyses; rev_pseudoreplica_analysis; clear; rev_write_dependence_summary"
 ```
 
-Repeat the statistics commands after rebuilding. The precision analysis uses two blocks per scan. The SNR analysis simulates 200 replicas each for PFA and Full at time point 3. The first-analysis summaries stay frozen. Separately, `build_probe_temperatures.m` replaces `ROI_and_tempr_resolved.mat` using the 1 Hz log. The independent verification already checks all 27 windows without writing this file.
+Repeat the statistics commands after rebuilding. The precision analysis uses two blocks per scan. The SNR analysis simulates 200 replicas each for PFA and Full at time point 3. The summaries of the main analysis stay frozen. Separately, `build_probe_temperatures.m` replaces `ROI_and_tempr_resolved.mat` using the 1 Hz log and writes the number of log readings used in the windows to `output/results/numbers_probe_log.tex`. The independent verification already checks all 27 windows without writing this file.
 
 ## POCS validation
 
@@ -132,7 +135,7 @@ The historical comparison in `results/binshift_results.txt` records the original
 
 ## Output review
 
-Check both verification summaries, the paired-test checks and the number of exported macros. Confirm that the figures and results are under the intended variant. The first analysis and the main analysis use the same nine time points and the same probe windows.
+Check both verification summaries, the paired-test checks and the number of exported macros. Confirm that the figures and results are under the intended variant. The main analysis and the corrected variant use the same nine time points and the same probe windows.
 
 ## Access and licensing boundaries
 

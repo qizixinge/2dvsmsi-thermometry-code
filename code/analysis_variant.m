@@ -3,7 +3,7 @@ function v = analysis_variant()
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root,'code','supporting_analyses'));
 v.variant = getenv('VSMSI_VARIANT');
-if isempty(v.variant), v.variant='corrected'; end
+if isempty(v.variant), v.variant='uncorrected'; end   % main analysis
 data = fullfile(root,'data');
 mp = getenv('VSMSI_OUTPUT_DIR');
 if isempty(mp), mp=fullfile(root,'output'); end
