@@ -29,7 +29,7 @@ def export():
               'numbers_paired_tests.tex')]
     controls = macros(frozen)
     current = macros([results/p.name for p in frozen])
-    if len(controls) != 862 or controls.keys() != current.keys():
+    if len(controls) != 868 or controls.keys() != current.keys():
         raise ValueError('Restore all historical inputs and regenerate all six current macro files.')
     different = sum(current[k] != val for k, val in controls.items())
     if different < 250:
@@ -40,7 +40,8 @@ def export():
         raise ValueError('Restore the archived bin-shift baseline and check the macro inventory.')
     for k in sorted(common):
         if current[k] != baseline['Bs'+k]:
-            if not k.startswith(('Prec', 'Snr')):
+            # The probe-II-end window counts differ because the gel streak was retraced on Fig. 1 on 2026-12-27.
+            if not k.startswith(('Prec', 'Snr')) and not re.match(r'Rpos\w+Rule[AB]Two', k):
                 raise ValueError(f'Investigate the unexpected regression in {k}.')
             print('Check auxiliary input change:', k)
     if any(current[k] != controls[k] for k in controls if k.startswith(('GreRes','GreSens'))):

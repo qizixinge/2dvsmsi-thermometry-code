@@ -632,7 +632,7 @@ for set_ in 'AB':
     for e_,(endn,pk) in enumerate((('Two','II'),('Three','III'))):
         hp=[m_ for m_ in holes if m_['probe']==pk]; assert len(hp)==1,(set_,pk)
         hc=np.array([float(hp[0]['row_mm']),float(hp[0]['col_mm'])]); k_=1 if pk=='II' else 2
-        rows_=[]
+        rows_=[]; rows_st_=[]   # rows_st_: windows removed only by the streak rule
         for i_ in range(3,127):
             for j_ in range(3,127):
                 p_=rp_gmm([i_,j_]); nij=[rp_half(51+p_[0]/rp_px[0]),rp_half(51+p_[1]/rp_px[1])]; q_=rp_nmm(nij)
@@ -648,12 +648,15 @@ for set_ in 'AB':
                     if (p_[0]-12>0)!=(pk=='II'): continue
                 if any(rp_rect(w_,hw_,[hr_,hr_,hcol_,hcol_])<=rad_+1e-9 for hr_,hcol_,rad_ in rp_holes for w_,hw_ in ((p_,rp_hg),(q_,rp_hn))): continue
                 sd_=min(rp_segdist(p_,rp_hg),rp_segdist(q_,rp_hn)); rp_near.append(abs(sd_-rp_sthw))
-                if sd_<=rp_sthw+1e-9: continue
                 if rp_rect(p_,rp_hg,rp_band)<=1e-9 or rp_rect(q_,rp_hn,rp_band)<=1e-9: continue
                 yp_=rp_win(sos[:,:,:,0],nij); yf_=rp_win(sos[:,:,:,2],nij)
                 sig_=rp_mag[i_-2:i_+1,j_-2:j_+1].mean()/rp_ref
-                rows_.append((rp_pt(p_,RP_ROD),sig_,np.linalg.norm(p_-hc),rp_lit(rp_win(rp_ds9,[i_,j_]),rp_T[0][:,k_]),rp_fwd(yp_,rp_T[1][:,k_],rp_m[0]),rp_fwd(yf_,rp_T[2][:,k_],rp_m[1])))
+                (rows_st_ if sd_<=rp_sthw+1e-9 else rows_).append((rp_pt(p_,RP_ROD),sig_,np.linalg.norm(p_-hc),rp_lit(rp_win(rp_ds9,[i_,j_]),rp_T[0][:,k_]),rp_fwd(yp_,rp_T[1][:,k_],rp_m[0]),rp_fwd(yf_,rp_T[2][:,k_],rp_m[1])))
         A_=np.array(rows_); d_,sg_,hd_,gl_,pa_,fu_=A_.T; tag=set_+endn
+        assert bool(rows_st_)==(endn=='Two'),('streak-only windows expected at the probe-II end only',tag,len(rows_st_))
+        if rows_st_:
+            ns_=np.array(rows_+rows_st_); put('RposNumRule'+tag+'NoStreak','%d',len(ns_))
+            for z_,c_ in (('Pfa',4),('Full',5)): put('Rpos'+z_+'PctRule'+tag+'NoStreak','%d',rp_half(100*np.mean(ns_[:,c_]<ns_[:,3])))
         for bn_,sel_,med_ in (('',np.ones(len(d_),bool),1),('Near',d_<=8,1),('Far',(d_>8)&(d_<=14),1),('Out',d_>14,1),
                               ('SigLow',sg_<0.25,1),('SigMid',(sg_>=0.25)&(sg_<0.5),1),('SigHigh',sg_>=0.5,1),('HoleNear',hd_<=10,0),('HoleFar',hd_>10,0)):
             if bn_=='Out' and set_=='A': continue
