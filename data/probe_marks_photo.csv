@@ -13,8 +13,8 @@
 #        and the photo position (+0.4..+2.3 mm) from the end face (-28.6 mm) to the phantom edge.
 # crack row: kept for provenance; since 2026-11-30 the exclusion uses the wider damaged band (kind = damage) instead.
 # streak (added 2026-11-30): diagonal streak of loosened gel (probably from fiber insertion) beside the probe-II rod end, segment from
-#        (row_mm,col_mm) to (row_end_mm,col_end_mm), diam_mm = full width (half-width 1.5 mm); approximate, traced by eye
-#        on Fig. 1 and registered with the six set A hole marks (similarity transform); retraced 2026-12-27.
+#        (row_mm,col_mm) to (row_end_mm,col_end_mm), diam_mm = full width (half-width 1.5 mm); approximate, traced on
+#        Fig. 1 with an AI tool (OpenAI Codex), checked by the first author, and registered with the six set A hole marks (similarity transform); retraced 2026-12-27.
 # damage (added 2026-11-30): the gel in front of the probe-III rod end cracked along the rod axis; the band of rod width
 #        (columns -6..+4 mm of the rod outline rows -28..+52, columns -6..+4 mm) from the end face (row -28 mm) to the
 #        phantom edge (row -80 mm) is excluded; rectangle with corners (row_mm,col_mm) and (row_end_mm,col_end_mm);
